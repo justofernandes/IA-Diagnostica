@@ -11,6 +11,7 @@ from src.dados import (
     separar_sintomas_e_falhas,
     validar_dados,
 )
+from src.motor import calcular_ranking
 
 CAMINHO_MODELO_PADRAO = Path("models/modelo_diagnostico.joblib")
 
@@ -60,23 +61,6 @@ def carregar_modelo(caminho_modelo: str | Path = CAMINHO_MODELO_PADRAO) -> Pipel
     return joblib.load(caminho_modelo)
 
 
-def prever_completo(
-    modelo: Pipeline, sintomas: dict[str, int | float | None]
-) -> list[tuple[str, float]]:
-    """
-    Calcula probabilidades para um vetor completo de sintomas (uso em testes/batch).
-    Nota: para inferência interativa ignorando 'Não sei', usar o motor de crenças.
-    """
-    entrada = pd.DataFrame([sintomas]).reindex(columns=modelo.feature_names_in_)
-    probabilidades = modelo.predict_proba(entrada)[0]
-
-    return sorted(
-        zip(modelo.classes_, probabilidades),
-        key=lambda item: item[1],
-        reverse=True,
-    )
-
-
 if __name__ == "__main__":
     caminho = Path("data/processed/dataset_exemplo.csv")
 
@@ -86,7 +70,7 @@ if __name__ == "__main__":
     print(f"Modelo salvo em: {CAMINHO_MODELO_PADRAO}")
 
     exemplo = {coluna: 0 for coluna in modelo.feature_names_in_}
-    resultado = prever_completo(modelo, exemplo)
+    resultado = calcular_ranking(modelo, exemplo)
 
     print("\n--- DIAGNÓSTICOS ---")
     for falha, probabilidade in resultado:

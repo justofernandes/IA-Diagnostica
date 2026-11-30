@@ -1,69 +1,51 @@
-# Formato do histórico da sessão
+# Histórico da entrevista
 
-**Versão 1 (proposta, aguardando revisão do motor, do painel e da avaliação)**
+Para acompanhar uma sessão, chame `entrevista.historico()`. Dá para consultar o histórico desde a primeira pergunta. Ele vem como um dicionário Python que pode ser salvo em JSON. O motor já usa a versão 1. A integração com o painel e a avaliação fica para a próxima etapa.
 
-O histórico é o acordo entre o motor, que o escreve, e o painel e a avaliação, que só o leem. O exemplo completo está em [`sessao_exemplo.json`](../data/processed/sessao_exemplo.json). Ele usa o CSV fictício, com `alpha = 1`.
+Uma forma de ler o histórico é pegar uma rodada e fazer duas perguntas. Por que o agente escolheu esse sintoma? Veja `ganhos`. O que mudou no diagnóstico com a resposta? Compare `antes` e `depois`. Há uma sessão completa, feita com o CSV de exemplo e `alpha=1`, em [sessao_exemplo.json](../data/processed/sessao_exemplo.json).
 
-No código, o histórico é um dicionário Python com esta mesma estrutura, que pode ser salvo em JSON.
+## O que fica registrado
 
-## Campos principais
+Esses cinco campos aparecem em toda sessão.
 
-Todos são obrigatórios.
+| Campo | Conteúdo |
+| --- | --- |
+| `versao` | Número da versão do formato. A atual é `1`. |
+| `parametros` | Limites usados na entrevista. `tau` é a probabilidade mínima da primeira hipótese e `delta` é a vantagem mínima sobre a segunda. Ambos vão de 0 a 1. `n_max` é o máximo de perguntas, um inteiro a partir de 1. |
+| `rodadas` | Lista das perguntas respondidas, na ordem da entrevista. Começa vazia. |
+| `parada` | Motivo do encerramento. Durante a entrevista, vale `None` em Python ou `null` em JSON. |
+| `hipoteses` | Lista de pares `[falha, probabilidade]`, da maior chance para a menor. Inclui todas as falhas. Em caso de empate, segue a ordem de `modelo.classes_`. |
 
-| Campo | Tipo | Descrição |
+## Como ler uma rodada
+
+Cada rodada tem um número (`n`, começando em 1), o nome da coluna do CSV que motivou a pergunta (`sintoma`) e a `resposta` recebida (`sim`, `nao` ou `nao_sei`).
+
+Em `ganhos`, o motor guarda o ganho de informação esperado de cada pergunta disponível naquele momento, em bits. Ele escolhe a de maior ganho. Se duas empatam, vem primeiro a que aparece antes no CSV. Pequenos valores negativos por arredondamento ficam como zero.
+
+Os campos `antes` e `depois` guardam a probabilidade de cada falha. Por exemplo, se a pessoa respondeu “não sei” quando o agente perguntou sobre os bipes, os dois campos ficam iguais. Essa pergunta conta para o limite da sessão e sai da lista de candidatas.
+
+Na primeira rodada, `antes` traz as chances iniciais do modelo. A partir da segunda, dá para seguir a entrevista lendo o `depois` de uma rodada e o `antes` da seguinte, que têm os mesmos valores. O ranking em `hipoteses` reflete a rodada mais recente ou, se a entrevista acabou de começar, as chances iniciais.
+
+Em cada distribuição, as probabilidades vão de 0 a 1 e somam 1. O motor entrega os valores sem arredondar. O JSON de exemplo usa seis casas decimais para facilitar a leitura. Ao comparar os dois, use uma tolerância de `0.00001`.
+
+## Quando a entrevista termina
+
+Depois de cada resposta, o motor verifica as condições abaixo, de cima para baixo. A primeira que se aplica fica registrada em `parada`.
+
+| Motivo | Quando acontece | Retorno de `resultado()` |
 | --- | --- | --- |
-| `versao` | inteiro | Versão do formato. Hoje, `1`. |
-| `parametros` | objeto | `tau` (número de 0 a 1), `delta` (número de 0 a 1) e `n_max` (inteiro, no mínimo 1) usados na sessão. |
-| `rodadas` | lista | Uma entrada por pergunta **respondida**, em ordem. Começa vazia. |
-| `parada` | texto ou `null` | Motivo do encerramento. `null` enquanto a entrevista está em andamento. |
-| `hipoteses` | lista | Pares `[falha, probabilidade]` com **todas** as falhas, da mais provável para a menos provável. |
+| `confianca` | A primeira hipótese alcançou `tau` e abriu uma vantagem de pelo menos `delta` sobre a segunda. | A hipótese líder. |
+| `limite_perguntas` | A sessão chegou a `n_max` respostas. | Até três hipóteses. |
+| `sem_perguntas` | Todos os sintomas já foram perguntados. | Até três hipóteses. |
 
-## Campos de cada rodada
+Se a sessão começar sem sintomas para perguntar, ela já termina com `sem_perguntas` e a lista de rodadas vazia. Se o modelo conhece apenas uma falha, o motor usa zero como chance da segunda hipótese ao calcular a vantagem.
 
-| Campo | Tipo | Descrição |
-| --- | --- | --- |
-| `n` | inteiro | Número da rodada, começando em 1. |
-| `sintoma` | texto | Pergunta feita, com o nome da coluna no CSV. |
-| `ganhos` | objeto | Ganho de informação esperado, em bits, de cada pergunta ainda não feita no momento da escolha. Inclui a escolhida. |
-| `resposta` | texto | `sim`, `nao` ou `nao_sei`. |
-| `antes` | objeto | Probabilidade de cada falha antes da resposta. |
-| `depois` | objeto | Probabilidade de cada falha depois da resposta. |
+## Uso no projeto
 
-## Regras
+Para iniciar uma sessão com os valores padrão, use `Entrevista(modelo, tau=0.8, delta=0.2, n_max=10)`. O método `proxima_pergunta()` devolve o sintoma e mantém a pergunta pendente até a chamada de `responder()`. Depois da resposta, `terminou()` indica se já dá para consultar o diagnóstico em `resultado()`.
 
-### Perguntas
+O motor converte os valores do NumPy em tipos do Python para permitir a exportação em JSON. O painel pode usar as probabilidades do histórico diretamente nos gráficos. Para exibir a pergunta, deve buscar o texto em `perguntas.csv` pelo nome do sintoma. Enquanto esse arquivo estiver indisponível, pode mostrar o próprio nome.
 
-- A pergunta escolhida é a de maior ganho. No empate, vale a ordem das colunas do CSV.
-- Uma pergunta nunca se repete, mesmo que a resposta tenha sido `nao_sei`.
-- Com `nao_sei`, `depois` é igual a `antes`.
-- `nao_sei` conta para o limite `n_max`.
-- Ganhos negativos muito pequenos, causados por arredondamento do computador, são gravados como `0`.
+Na avaliação, o tamanho de `rodadas` dá o número de perguntas feitas. O simulador conhece a falha real de cada caso e pode compará-la com a primeira hipótese para medir o acerto, ou com as três primeiras para medir o acerto no top 3. A falha real fica no simulador.
 
-### Probabilidades
-
-- `antes`, `depois` e `hipoteses` trazem todas as falhas, com valores de 0 a 1 que somam 1.
-- O `antes` da rodada 1 são as probabilidades iniciais. Nas demais, é igual ao `depois` da rodada anterior.
-- `hipoteses` corresponde ao último `depois`. Sem rodadas, às probabilidades iniciais. No empate, vale a ordem de `classes_` do modelo.
-- O motor grava os valores sem arredondar. Quem exibe é que arredonda. O arquivo de exemplo usa 6 casas decimais só para facilitar a leitura, então compare com tolerância de `0.00001`.
-
-### Parada
-
-O motor verifica as condições depois de cada resposta, nesta ordem. A primeira verdadeira define o valor.
-
-| Valor | Condição | O que a interface mostra |
-| --- | --- | --- |
-| `confianca` | 1ª hipótese >= `tau` **e** diferença para a 2ª >= `delta` | A hipótese líder |
-| `limite_perguntas` | Número de rodadas igual a `n_max` | Até 3 hipóteses |
-| `sem_perguntas` | Não há pergunta ainda não feita | Até 3 hipóteses |
-
-Se não houver nenhuma pergunta já no início, `rodadas` fica vazia e `parada` é `sem_perguntas`.
-
-## Uso por cada parte
-
-- **Motor:** converte os tipos do NumPy para tipos do Python (`str`, `float`, `int`), para o histórico poder ser salvo em JSON.
-- **Painel:** só lê o histórico, sem recalcular probabilidades. O texto de cada pergunta vem de `perguntas.csv`, buscado pelo nome do sintoma. Enquanto esse arquivo não existir, mostra o próprio nome.
-- **Avaliação:** o número de perguntas é o tamanho de `rodadas`. O acerto usa o primeiro item de `hipoteses`, e o top 3 usa os três primeiros. A falha verdadeira do caso simulado fica com o simulador, fora do histórico.
-
-## Como mudar o formato
-
-Abra um pull request que atualize este documento e o arquivo de exemplo, com revisão de quem cuida do motor, do painel e da avaliação. Depois que o código estiver usando o formato, toda mudança incompatível aumenta `versao`.
+Se o formato mudar, atualize este documento e o JSON de exemplo no mesmo pull request para que quem cuida do motor, do painel e da avaliação possa revisar. Mudanças incompatíveis com a leitura da versão anterior precisam de um novo número em `versao`.
