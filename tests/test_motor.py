@@ -173,3 +173,19 @@ def test_resposta_invalida_preserva_pergunta_pendente(modelo):
 
     assert entrevista.historico()["rodadas"] == []
     assert entrevista.proxima_pergunta() == pergunta
+
+
+def test_sorteio_apenas_na_primeira_pergunta(modelo, monkeypatch):
+    sorteios = []
+
+    def sortear(opcoes):
+        sorteios.append(opcoes)
+        return "desliga_em_tarefa_pesada"
+
+    monkeypatch.setattr("src.motor.choice", sortear)
+    entrevista = Entrevista(modelo, sortear_primeira=True)
+    assert entrevista.proxima_pergunta() == entrevista.proxima_pergunta() == "desliga_em_tarefa_pesada"
+    entrevista.responder("nao_sei")
+    assert entrevista.proxima_pergunta() == "bipes_ao_ligar"
+    assert sorteios == [list(modelo.feature_names_in_)]
+    assert entrevista.historico()["parametros"]["sortear_primeira"] is True

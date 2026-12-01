@@ -87,3 +87,5 @@ Rode os comandos na pasta raiz do projeto.
 | Rodar os testes | `.\.venv\Scripts\python.exe -m pytest` |
 
 No Linux ou macOS, use `.venv/bin/python` no lugar de `.\.venv\Scripts\python.exe`.
+
+Para abrir a entrevista, treine o modelo de exemplo uma vez com o comando da tabela. Com o ambiente virtual ativo, rode `streamlit run app/app.py`. No Windows, também é possível iniciar sem ativar o ambiente com `.\.venv\Scripts\python.exe -m streamlit run app/app.py`.

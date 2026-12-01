@@ -1,4 +1,5 @@
 from copy import deepcopy
+from random import choice
 from typing import Literal
 
 import numpy as np
@@ -95,7 +96,8 @@ class Entrevista:
     """Conduz uma sessão de diagnóstico com um modelo já treinado."""
 
     def __init__(
-        self, modelo: BernoulliNB, tau: float = 0.8, delta: float = 0.2, n_max: int = 10
+        self, modelo: BernoulliNB, tau: float = 0.8, delta: float = 0.2, n_max: int = 10,
+        *, sortear_primeira: bool = False,
     ) -> None:
         if not 0 <= tau <= 1 or not 0 <= delta <= 1:
             raise ValueError("tau e delta precisam estar entre 0 e 1.")
@@ -106,6 +108,7 @@ class Entrevista:
         self._tau = float(tau)
         self._delta = float(delta)
         self._n_max = n_max
+        self._sortear_primeira = sortear_primeira
         self._respostas: dict[str, int | None] = {}
         self._rodadas: list[dict] = []
         self._pendente: tuple[str, dict[str, float]] | None = None
@@ -121,6 +124,8 @@ class Entrevista:
             if pergunta is None:
                 self._parada = "sem_perguntas"
                 return None
+            if self._sortear_primeira and not self._rodadas:
+                pergunta = choice(list(ganhos))
             self._pendente = pergunta, ganhos
         return self._pendente[0]
 
@@ -171,9 +176,12 @@ class Entrevista:
 
     def historico(self) -> dict:
         """Devolve uma cópia da sessão no formato JSON documentado."""
+        parametros = {"tau": self._tau, "delta": self._delta, "n_max": self._n_max}
+        if self._sortear_primeira:
+            parametros["sortear_primeira"] = True
         return {
             "versao": 1,
-            "parametros": {"tau": self._tau, "delta": self._delta, "n_max": self._n_max},
+            "parametros": parametros,
             "rodadas": deepcopy(self._rodadas),
             "parada": self._parada,
             "hipoteses": [[falha, chance] for falha, chance in self._hipoteses],

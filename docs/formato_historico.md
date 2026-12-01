@@ -49,3 +49,5 @@ O motor converte os valores do NumPy em tipos do Python para permitir a exporta�
 Na avaliação, o tamanho de `rodadas` dá o número de perguntas feitas. O simulador conhece a falha real de cada caso e pode compará-la com a primeira hipótese para medir o acerto, ou com as três primeiras para medir o acerto no top 3. A falha real fica no simulador.
 
 Se o formato mudar, atualize este documento e o JSON de exemplo no mesmo pull request para que quem cuida do motor, do painel e da avaliação possa revisar. Mudanças incompatíveis com a leitura da versão anterior precisam de um novo número em `versao`.
+
+No modo experimental, o histórico inclui `sortear_primeira` com valor verdadeiro em `parametros`. Nesse caso, o motor sorteia a primeira pergunta entre os sintomas do modelo e registra os ganhos calculados. A partir da segunda pergunta, volta a escolher pelo maior ganho. Quando o campo está ausente, todas as perguntas seguem o maior ganho.
