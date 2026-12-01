@@ -1,0 +1,29 @@
+sintoma,pergunta
+nao_liga,O computador não dá nenhum sinal de vida quando você aperta o botão de ligar?
+bipes_ao_ligar,O computador emite bipes incomuns ao ligar?
+desliga_sozinho,"O computador desliga sozinho mesmo em uso leve, como navegar na internet?"
+desliga_em_tarefa_pesada,O computador desliga sozinho durante jogos ou programas pesados?
+trava_com_frequencia,A tela do computador congela com frequência?
+lento_geral,O computador está lento no uso do dia a dia?
+tela_azul,Aparece tela azul de erro com frequência?
+aviso_pouca_memoria,Aparece aviso de pouca memória (RAM) disponível?
+esquenta_muito,O computador esquenta demais?
+ventoinha_barulhenta,A ventoinha do computador faz barulho alto?
+erro_ao_salvar,Aparecem erros ao salvar arquivos?
+copia_lenta,Copiar arquivos está muito mais lento que o normal?
+disco_nao_aparece,O HD ou SSD não aparece no computador?
+imagem_com_defeitos,Aparecem manchas ou distorções estranhas na imagem?
+imagem_pisca,A imagem da tela pisca sozinha?
+jogos_fps_baixo,Os jogos estão com FPS muito baixo?
+bateria_descarrega_rapido,A bateria do notebook descarrega muito rápido?
+so_funciona_na_tomada,O notebook só funciona ligado na tomada?
+bateria_nao_carrega,A bateria não carrega mesmo com o carregador ligado?
+sem_som,O computador não emite nenhum som?
+microfone_nao_funciona,O microfone não funciona?
+wifi_nao_conecta,O computador não consegue conectar ao Wi-Fi?
+conexao_cai,A conexão com a rede cai repetidamente durante o uso?
+conectado_sem_internet,"O computador diz que está conectado, mas nenhum site abre?"
+usb_nao_reconhece,Alguma porta USB não reconhece dispositivos?
+data_hora_errada,A data e a hora ficam erradas depois que o computador é desligado?
+sistema_nao_carrega,O sistema operacional não termina de carregar quando o computador liga?
+problema_apos_atualizacao,Os problemas começaram depois de uma atualização ou instalação de programa?
