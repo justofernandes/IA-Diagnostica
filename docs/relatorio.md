@@ -1,6 +1,6 @@
 # Relatório do projeto
 
-Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóstico. O passo a passo de uso está no [README](../README.md). As falhas, os sintomas e o formato da base estão no [dicionário de dados](dicionario_dados.md). O formato das sessões está em [historico_entrevista.md](historico_entrevista.md).
+Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóstico. O passo a passo de uso está no [README](../README.md). As falhas, os sintomas e o formato da base estão no [dicionário de dados](dicionario_dados.md). O formato das sessões está em [formato_historico.md](formato_historico.md).
 
 > Versão inicial. Será revisada quando a base real e as classes estiverem fechadas.
 
@@ -41,11 +41,11 @@ O agente é **baseado em modelo**: mantém um estado de crença, que é a distri
 
 ```mermaid
 flowchart LR
-    A[Dados<br/>FACTO e casos complementares] --> B[Modelo<br/>BernoulliNB]
+    A[Dados<br/>FACTO] --> B[Modelo<br/>BernoulliNB]
     B --> C[Motor<br/>Entrevista]
     C --> D[Interface<br/>Streamlit]
-    C --> E[Avaliação<br/>simulação de entrevistas]
-    D --> F[Painel<br/>histórico do raciocínio]
+    C --> E[Avaliação<br/>simulações]
+    D --> F[Painel<br/>raciocínio]
 ```
 
 O ciclo de cada rodada é:
