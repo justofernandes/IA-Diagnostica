@@ -1,0 +1,97 @@
+id_origem,relato,rotulo_origem,fonte,sintomas_auto
+246,I'm not getting any audio from my computer.,Audio,forums,
+247,I'm experiencing bad sound quality from my computer's speakers.,Audio,forums,
+248,My computer is having poor audio connectivity and the sound keeps cutting out.,Audio,forums,
+251,I have some audio issues with my Laptop.,Audio,forums,
+4,I'm hearing a strange noise coming from my audio device,Audio,survey,ruido_estranho
+13,My computer changes the volume randomly.,Audio,survey,
+14,"I can't hear my computer sounds, help!",Audio,survey,sem_som
+196,My headset isn't working,Audio,survey,
+341,"I am having a problem with my computer's audio. I can't seem to get any sound from my speakers or headphones. I've checked all the settings and they are all correct, but still no sound. Any ideas on how to fix this?",Audio,synthetic,sem_som
+368,"I am experiencing a frustrating audio issue on my computer. I have been trying to watch videos or listen to music, but there is no sound coming from the speakers or any connected devices. I've checked all connections and tried different audio outputs, but the problem persists. This has also affected my microphone, as it doesn't seem to be picking up any sound when I try to record or use voice-based applications.",Audio,synthetic,sem_som|microfone_falha
+519,"I'm hearing an electric crackling sound coming from my laptop's speakers. It's like a series of pops and clicks, but they're not consistent. Sometimes it's loud, other times it's soft. The sound seems to be coming from the left speaker, but it's hard to tell for sure. I'm not sure what could be causing this issue, but it's becoming quite annoying.",Audio,synthetic,
+600,"I'm having trouble with my computer's microphone. It's not picking up any sound, even when I'm speaking right into it. I've tried adjusting the volume and settings, but nothing seems to work.",Audio,synthetic,microfone_falha
+253,The battery on my laptop stops charging at 95% and won't go any higher.,Battery,forums,
+254,"My laptop shows a 'plugged in, not charging' message even though the AC adapter is connected.",Battery,forums,bateria_nao_carrega
+256,The battery does not work.,Battery,forums,
+257,My computer has no power at all and won't turn on.,Battery,forums,nao_liga
+26,"The status of my battery never changes, it always shows that it's discharging. What should I do?",Battery,survey,bateria_descarrega_rapido
+40,"My laptop's battery percentage is not updating and appears to not be holding a charge, what could be happening?",Battery,survey,
+42,My machine is overheating while charging.,Battery,survey,superaquecimento
+233,The computer only works when it is charging.,Battery,survey,
+371,"I am experiencing a rather urgent issue with my computer's battery life. It seems to be draining faster than usual, leaving me with only a fraction of the usual operating time. This has become a significant inconvenience as I often work remotely and rely on my device to stay connected throughout the day. I am unsure if this is a software or hardware issue, but it's causing me significant distress.",Battery,synthetic,bateria_descarrega_rapido
+507,"My laptop won't charge. I've tried different power sources and cables, but it just won't take a charge.",Battery,synthetic,bateria_nao_carrega
+651,"My computer is experiencing a battery charging issue. It seems to be stuck at around 55-60% when I try to charge it. I've tried different power outlets and cables, but the problem persists. Any ideas on how to fix this?",Battery,synthetic,
+778,"My laptop is not charging properly. I've tried different outlets and cables, but it's still not working. The battery life seems to be decreasing as well. Is there something wrong with my charger or the battery?",Battery,synthetic,bateria_nao_carrega|bateria_descarrega_rapido
+266,My PC has randomly burnt out.,CPU/FAN/Heatsink,forums,
+267,I got blue screen.,CPU/FAN/Heatsink,forums,tela_azul
+268,I get a BSOD then reboots.,CPU/FAN/Heatsink,forums,desliga_sozinho|tela_azul
+269,I had issues with random restarts while doing absolutely nothing.,CPU/FAN/Heatsink,forums,desliga_sozinho
+60,My computer makes noise when I open many apps.,CPU/FAN/Heatsink,survey,ruido_estranho
+65,"Occasionally, when performing more demanding tasks like gaming, my computer freezes. What could be causing this?",CPU/FAN/Heatsink,survey,travamentos|queda_de_quadros
+68,Why is my computer not turning on?,CPU/FAN/Heatsink,survey,nao_liga
+234,System gets BSOD every time I open a virtualization process,CPU/FAN/Heatsink,survey,tela_azul
+496,"I'm hearing a strange noise from my laptop. It's like a crackling sound that gets louder when I move the machine around. The sound seems to be coming from the speakers, but it's hard to tell for sure.",CPU/FAN/Heatsink,synthetic,ruido_estranho
+560,"My computer is experiencing an overheating problem. I noticed that the fan is not working properly and there's a strange noise coming from the system. The temperature seems to be unusually high, and I'm worried it might damage my hardware. Can you help me fix this issue?",CPU/FAN/Heatsink,synthetic,ruido_estranho|superaquecimento
+712,"Over the past few days, I've been hearing a strange, high-pitched sound coming from my computer. It's almost like a soft electric hum, but it's definitely not coming from any external devices. The noise is intermittent, but it seems to get louder when I'm running multiple programs or using demanding applications. I'm worried it might be a sign of a hardware issue, like a failing fan or power supply. Could you please help me diagnose the problem?",CPU/FAN/Heatsink,synthetic,ruido_estranho
+794,"My laptop is experiencing an overheating issue. The fan seems to be faulty as it's not working properly, and the noise it makes is quite unusual. I've tried restarting the computer, but the problem persists. It's getting really uncomfortable to use.",CPU/FAN/Heatsink,synthetic,ruido_estranho|desliga_sozinho|superaquecimento
+277,The Windows program on my computer is unstable.,Memory,forums,
+279,My computer keeps counting RAM during boot-up and won't load the Windows program.,Memory,forums,erro_de_memoria
+282,System hang or rebooting after prolong usage.,Memory,forums,desliga_sozinho|travamentos
+288,There's an onscreen error message about a memory read issue.,Memory,forums,
+72,My computer crashed,Memory,survey,travamentos
+80,My PC suddenly turned off and won't start again.,Memory,survey,nao_liga
+88,"My machine turns on, but the system does not boot.",Memory,survey,nao_liga
+90,Why is my computer turning on but not booting?,Memory,survey,nao_liga
+441,"My computer is running slower than usual, and I'm experiencing delays in executing tasks. It feels like it's struggling to keep up with my commands.",Memory,synthetic,lentidao
+444,"There must be something wrong with my computer, it's running slower than ever before. Even opening a web browser is taking forever.",Memory,synthetic,lentidao
+445,"My desktop is lagging behind, everything I do takes ages to process. I think it might be a performance issue.",Memory,synthetic,lentidao
+447,"I'm having issues with my computer, it's running extremely slow. Even simple tasks like opening a file are taking a long time.",Memory,synthetic,lentidao
+291,There is no display.,Motherboard,forums,tela_preta
+292,The Wi-Fi on my computer is not working.,Motherboard,forums,rede_cai
+293,The Bluetooth on my computer is not working.,Motherboard,forums,
+296,My computer system is unstable.,Motherboard,forums,
+97,My USB port is not recognizing any of my USB devices,Motherboard,survey,periferico_nao_reconhecido
+110,My computer's USB ports are not recognizing my pen drive. What can I do to fix this issue?,Motherboard,survey,periferico_nao_reconhecido
+111,"The date and time on my computer are always wrong, and I can't seem to fix it. What could be causing this?",Motherboard,survey,
+115,One of my USB ports suddenly stopped working,Motherboard,survey,periferico_nao_reconhecido
+360,My computer is not turning on. I've tried pressing the power button but nothing happens. There's no POST beep or any other indication that it's booting up.,Motherboard,synthetic,bipes_ao_ligar|nao_liga
+403,My computer isn't turning on. I hit the power button and nothing happens. The screen remains completely blank. I checked all the cables and they're securely connected. I'm not sure what's going on.,Motherboard,synthetic,nao_liga
+452,"I am having a problem with my computer where it is not displaying any images on the screen. No matter what I do, I can't seem to get any video signal.",Motherboard,synthetic,
+622,"I am having a major problem with my computer. I cannot seem to power it on, no matter what I try. The power button simply doesn't respond and there are no signs of life from the system. I've tried resetting the power supply, checking all cables, and even replacing the battery, but nothing seems to work. It's as if the entire system is dead.",Motherboard,synthetic,nao_liga
+334,I can't ping any network addresses.,Network,forums,rede_cai
+335,My computer has no internet connection.,Network,forums,sem_internet
+337,I can't perform a DNS check on my computer.,Network,forums,
+339,There's no response from the server on my computer.,Network,forums,
+167,My wi-fi is not working.,Network,survey,rede_cai
+173,My laptop does not recognize network signal.,Network,survey,rede_cai
+178,The computer may not detect the presence of the Ethernet cable or may not recognize the connection even when connected,Network,survey,
+181,The machine is not detecting wireless networks.,Network,survey,rede_cai
+462,"I've been having some trouble with my laptop's wireless connection lately. It seems to be cutting in and out, and I'm unable to stay connected for more than a few minutes at a time. I've tried restarting my router and resetting my network settings, but the issue persists. Any ideas what could be causing this?",Network,synthetic,desliga_sozinho|rede_cai
+476,"I'm experiencing connectivity issues with my computer's Wi-Fi. The signal strength seems to be weak and intermittent, causing frequent disconnections. I've tried moving my laptop closer to the router, but it hasn't resolved the issue.",Network,synthetic,rede_cai
+488,I am having trouble connecting to my home wifi network on my laptop. It was working fine yesterday but today it keeps disconnecting and reconnecting intermittently. I've tried restarting my laptop and the router but the issue persists.,Network,synthetic,desliga_sozinho|rede_cai
+704,"I'm having trouble connecting to the WiFi network on my computer. I've tried restarting both my router and computer, but the issue persists. The WiFi signal strength is strong, but the connection just won't establish. It's as if there's a wall between my computer and the router.",Network,synthetic,desliga_sozinho|rede_cai
+301,There's an error message saying 'No Boot Device Found.',Storage,forums,
+306,PC stops at a black screen with a blinking cursor.,Storage,forums,tela_preta
+309,There's a clicking noise coming from my hard drive.,Storage,forums,ruido_estranho|problema_disco
+320,My PC is running slow.,Storage,forums,lentidao
+135,I suspect there might be issues with data integrity on my laptop. How can I run diagnostics on the storage module using LDE to check for and resolve data corruption problems?,Storage,survey,problema_disco
+215,I'm getting errors when downloading a file.,Storage,survey,
+228,I'm getting blue screen.,Storage,survey,tela_azul
+244,I can't find my partitions.,Storage,survey,
+440,"I'm having an issue with my computer where I'm unable to log in. The error message reads 'unknown_user', which translates to 'Unknown User'. I'm not quite sure what's causing this problem, but I need to get back to work ASAP. Can you assist me?",Storage,synthetic,erro_de_login
+469,My laptop is producing a loud electrical sound from the speakers,Storage,synthetic,
+749,"I'm having a problem with my laptop. I recently upgraded to Windows 10 and now I can't access my files. The computer says they're encrypted by BitLocker, but I don't have the key to unlock them. I tried using the recovery key but it didn't work. Can you help me get my files back?",Storage,synthetic,
+824,"I'm having issues with my laptop's encryption software. I used BitLocker to secure my hard drive, but now I can't log in. I've entered the correct password multiple times, and even tried resetting it, but the system keeps asking for a recovery key. I don't have this key and need help accessing my files again.",Storage,synthetic,problema_disco|erro_de_login
+322,There are some artifacts showing on my screen.,Video Card,forums,tela_artefatos
+324,My screen is droping frames when gaming.,Video Card,forums,queda_de_quadros
+328,My computer screen is black.,Video Card,forums,
+333,My computer is crashing under load.,Video Card,forums,travamentos
+148,My games are dropping a lot of FPS out of nowhere.,Video Card,survey,queda_de_quadros
+205,The video keeps freezing,Video Card,survey,travamentos
+216,My game is running with weird colours.,Video Card,survey,queda_de_quadros
+227,Windows detects only one monitor.,Video Card,survey,
+550,There's something wrong with the image quality on my tablet. Everything looks pixelated and unclear.,Video Card,synthetic,
+605,"My computer screen is completely blank. I've tried turning it off and on again, but nothing seems to work.",Video Card,synthetic,
+608,"I'm getting a no video signal error on my computer. The screen is completely blank, and I can't figure out what's wrong.",Video Card,synthetic,tela_preta
+610,"I've got a blank screen on my notebook. I've tried restarting it, but the problem persists.",Video Card,synthetic,desliga_sozinho|tela_preta
