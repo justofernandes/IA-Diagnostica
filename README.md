@@ -1,6 +1,6 @@
 # Agente de diagnóstico de computadores
 
-Projeto da disciplina de Introdução à Inteligência Artificial (IMD3001). O agente investiga falhas de hardware, sistema operacional e rede em computadores por meio de uma entrevista. Ele faz uma pergunta por vez, atualiza as probabilidades das falhas candidatas e usa as respostas para decidir o que perguntar em seguida.
+Projeto da disciplina de Introdução à Inteligência Artificial (IMD3001). O agente investiga falhas de hardware e rede em computadores por meio de uma entrevista. Ele faz uma pergunta por vez, atualiza as probabilidades das falhas candidatas e usa as respostas para decidir o que perguntar em seguida.
 
 O projeto usará Python, `BernoulliNB` do scikit-learn para treinar o modelo e Streamlit para a entrevista. O motor de diagnóstico será compartilhado pela interface e pelos scripts de avaliação. O repositório já contém a estrutura inicial, o dicionário de dados e um CSV fictício para demonstrar o formato.
 

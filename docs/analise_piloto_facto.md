@@ -85,7 +85,7 @@ Alguns exemplos vistos na amostra: um relato de ruído elétrico vindo dos alto-
 
 O README define o escopo como falhas de **hardware, sistema operacional e rede**, mas o FACTO não tem classe de sistema operacional. A equipe decidiu **reduzir, por enquanto, o escopo a hardware e rede**, que é o que o FACTO cobre. Os poucos relatos de sistema (login, tela azul) ficam espalhados em Storage e Memory e entram como sintomas dessas classes, não como uma classe própria.
 
-O trecho do README que cita sistema operacional precisa ser ajustado para refletir essa decisão.
+O README, o dicionário de dados e o relatório foram ajustados para essa decisão: são oito falhas, uma por rótulo do FACTO, e 27 sintomas. A pergunta sobre atualização ou instalação de programa (`problema_apos_atualizacao`), que só indicava sistema operacional, saiu da lista.
 
 ## Associação dos rótulos às falhas do projeto
 
