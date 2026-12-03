@@ -11,3 +11,6 @@ Thumbs.db
 .DS_Store
 
 models/*.joblib
+
+# FACTO completo: só a amostra piloto é versionada (ver docs/analise_piloto_facto.md)
+data/raw/FACTO.csv

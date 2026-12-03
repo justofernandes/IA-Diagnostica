@@ -6,12 +6,12 @@ Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóst
 
 ## Escopo
 
-**O que o agente faz.** Conduz uma entrevista de perguntas de sim ou não para identificar qual das nove falhas do projeto explica o problema relatado pelo usuário. As falhas cobrem hardware (memória, armazenamento, refrigeração, vídeo, bateria, áudio, rede e placa-mãe) e sistema operacional. As perguntas podem ser respondidas sem abrir o computador nem usar ferramentas.
+**O que o agente faz.** Conduz uma entrevista de perguntas de sim ou não para identificar qual das oito falhas do projeto explica o problema relatado pelo usuário. As falhas cobrem hardware (memória, armazenamento, refrigeração, vídeo, bateria, áudio e placa-mãe) e rede. As perguntas podem ser respondidas sem abrir o computador nem usar ferramentas.
 
 **O que fica de fora.**
 
 - Indicar como consertar a falha. O agente aponta a causa provável, não o reparo.
-- Problemas fora das nove falhas, como defeitos de periféricos ou de programas específicos.
+- Problemas fora das oito falhas, como defeitos de periféricos, de programas específicos ou do sistema operacional.
 - Mais de uma falha ao mesmo tempo. O modelo supõe uma única falha por caso.
 - Testes automáticos no equipamento. Toda a evidência vem das respostas do usuário.
 
@@ -20,7 +20,7 @@ Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóst
 | Componente | Descrição |
 | --- | --- |
 | **Medida de desempenho** | Acerto da primeira hipótese, acerto no top 3 e número médio de perguntas por sessão. Um bom agente acerta a falha fazendo poucas perguntas. |
-| **Ambiente** | Um usuário com um computador que apresenta uma das nove falhas do projeto. O agente não vê o equipamento e conhece a situação apenas pelas respostas. |
+| **Ambiente** | Um usuário com um computador que apresenta uma das oito falhas do projeto. O agente não vê o equipamento e conhece a situação apenas pelas respostas. |
 | **Atuadores** | Fazer a próxima pergunta, apresentar o diagnóstico (a hipótese líder ou até três hipóteses) e exibir o histórico do raciocínio no painel. |
 | **Sensores** | As respostas do usuário: sim, não ou não sei. |
 
@@ -112,7 +112,7 @@ Os valores padrão são τ = 0,8, Δ = 0,2 e n_max = 10, e podem ser ajustados n
 | Usar o FACTO como fonte dos relatos. | [A PREENCHER] |
 | Tratar "não sei" como ausência de evidência. | Evita que uma resposta incerta mude o diagnóstico em qualquer direção. |
 | Exigir τ e Δ juntos para parar por confiança. | Evita encerrar a entrevista quando duas falhas estão próximas, mesmo que a primeira tenha probabilidade alta. |
-| Completar `falha_sistema_operacional` com casos complementares ou sintéticos. | O FACTO não tem rótulo de sistema operacional. |
+| Limitar o escopo a hardware e rede, sem classe de sistema operacional. | O FACTO não tem rótulo de sistema operacional, e as oito falhas correspondem aos oito rótulos do FACTO. |
 
 ## Referências
 

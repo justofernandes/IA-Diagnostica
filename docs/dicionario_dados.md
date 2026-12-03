@@ -27,7 +27,7 @@ Os campos vazios podem aparecer nas tabelas intermediárias. Antes do primeiro t
 
 ## Falhas do projeto
 
-São nove falhas. O nome é o valor da coluna `falha` e usa `snake_case`, sem acentos. `falha_ram`, `falha_rede` e `superaquecimento` já apareciam no CSV de exemplo e foram mantidas.
+São oito falhas, todas de hardware ou rede (escopo decidido pelo grupo; ver [análise piloto](analise_piloto_facto.md)). O nome é o valor da coluna `falha` e usa `snake_case`, sem acentos. `falha_ram`, `falha_rede` e `superaquecimento` já apareciam no CSV de exemplo e foram mantidas.
 
 | Falha                       | Descrição                                                                                 |
 | --------------------------- | ----------------------------------------------------------------------------------------- |
@@ -39,11 +39,10 @@ São nove falhas. O nome é o valor da coluna `falha` e usa `snake_case`, sem ac
 | `falha_audio`               | Saída de som ou microfone sem funcionar por defeito de hardware de áudio.                 |
 | `falha_rede`                | Adaptador de rede ou Wi-Fi que não conecta, cai ou não dá acesso à internet.              |
 | `falha_placa_mae`           | Placa-mãe com defeito, afetando energia, portas USB ou relógio da BIOS.                   |
-| `falha_sistema_operacional` | Sistema operacional corrompido ou com problema após atualização ou instalação.            |
 
 ## Sintomas e perguntas
 
-São 28 sintomas, cada um com uma pergunta de sim ou não que o usuário consegue responder sem abrir o computador nem usar ferramentas, e com uma só ideia por pergunta. A lista fica em [`data/processed/perguntas.csv`](../data/processed/perguntas.csv), com as colunas `sintoma,pergunta`. **Os valores da coluna `sintoma` são os nomes das colunas da base de casos.** O modelo e a interface leem os nomes e os textos desse arquivo, então qualquer mudança passa por ele.
+São 27 sintomas, cada um com uma pergunta de sim ou não que o usuário consegue responder sem abrir o computador nem usar ferramentas, e com uma só ideia por pergunta. A lista fica em [`data/processed/perguntas.csv`](../data/processed/perguntas.csv), com as colunas `sintoma,pergunta`. **Os valores da coluna `sintoma` são os nomes das colunas da base de casos.** O modelo e a interface leem os nomes e os textos desse arquivo, então qualquer mudança passa por ele.
 
 | Sintoma                     | Pergunta                                                                      |
 | --------------------------- | ----------------------------------------------------------------------------- |
@@ -74,7 +73,6 @@ São 28 sintomas, cada um com uma pergunta de sim ou não que o usuário consegu
 | `usb_nao_reconhece`         | Alguma porta USB não reconhece dispositivos?                                  |
 | `data_hora_errada`          | A data e a hora ficam erradas depois que o computador é desligado?            |
 | `sistema_nao_carrega`       | O sistema operacional não termina de carregar quando o computador liga?       |
-| `problema_apos_atualizacao` | Os problemas começaram depois de uma atualização ou instalação de programa?   |
 
 ## Falha × sintoma esperado
 
@@ -90,15 +88,14 @@ A matriz completa, com `1` para o sintoma que se espera encontrar na falha e `0`
 | `falha_audio`               | `sem_som`, `microfone_nao_funciona`                                                                                            |
 | `falha_rede`                | `wifi_nao_conecta`, `conexao_cai`, `conectado_sem_internet`                                                                    |
 | `falha_placa_mae`           | `nao_liga`, `desliga_sozinho`, `usb_nao_reconhece`, `data_hora_errada`                                                         |
-| `falha_sistema_operacional` | `trava_com_frequencia`, `lento_geral`, `tela_azul`, `sistema_nao_carrega`, `problema_apos_atualizacao`                         |
 
-Nenhum par de falhas tem o mesmo padrão. O par mais próximo é `falha_ram` e `falha_sistema_operacional`, que diferem em 4 sintomas. Os pares seguintes diferem em 5 ou mais. Para repetir a conferência depois de qualquer mudança nos arquivos, rode `python scripts/verificar_falhas_sintomas.py`. O script também confirma que os nomes de `perguntas.csv` e da matriz são os mesmos.
+Nenhum par de falhas tem o mesmo padrão. Os pares mais próximos são `falha_audio` e `falha_rede`, e `superaquecimento` e `falha_placa_video`, que diferem em 5 sintomas. Os pares seguintes diferem em 6 ou mais. Para repetir a conferência depois de qualquer mudança nos arquivos, rode `python scripts/verificar_falhas_sintomas.py`. O script também confirma que os nomes de `perguntas.csv` e da matriz são os mesmos.
 
 `trava_com_frequencia` e `lento_geral` aparecem em várias falhas e sozinhos não separam nada. Eles só ajudam em combinação com sintomas mais específicos, como `esquenta_muito` ou `erro_ao_salvar`.
 
 ## Origem dos rótulos
 
-Os relatos do [FACTO](https://github.com/malu-maia/FACTO) têm oito rótulos de componente. Cada um vira uma falha do projeto, conforme a tabela. O FACTO não tem rótulo de sistema operacional, então `falha_sistema_operacional` precisa de casos complementares ou sintéticos.
+Os relatos do [FACTO](https://github.com/malu-maia/FACTO) têm oito rótulos de componente. Cada um vira uma falha do projeto, conforme a tabela. Como o escopo é hardware e rede, as oito falhas correspondem aos oito rótulos, sem sobra.
 
 | Rótulo no FACTO        | Falha do projeto            | Observação                                                                                                                                      |
 | ---------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,6 +107,5 @@ Os relatos do [FACTO](https://github.com/malu-maia/FACTO) têm oito rótulos de 
 | `Audio`                | `falha_audio`               | Inclui relatos de microfone e de fone de ouvido.                                                                                                |
 | `Network`              | `falha_rede`                | Relatos de Wi-Fi são a maioria.                                                                                                                 |
 | `Motherboard`          | `falha_placa_mae`           | Mistura USB, relógio, falta de energia e periféricos. Relatos de teclado ou mouse e de módulo de RAM não reconhecido exigem revisão na amostra. |
-| (sem rótulo de origem) | `falha_sistema_operacional` | Casos a complementar. Decisão do grupo.                                                                                                         |
 
 O FACTO usa a coluna `label` para o rótulo e a coluna `source` (`survey`, `forums` ou `synthetic`) para a procedência. Ao preparar a base, `source` vai para `data/raw/` junto com o texto original do relato, para registrar a procedência de cada caso.
