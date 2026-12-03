@@ -1,0 +1,141 @@
+id_origem,presentes,ausentes,observacao
+246,sem_som,,
+14,sem_som,,
+341,sem_som,,
+368,sem_som|microfone_nao_funciona,,
+600,microfone_nao_funciona,,
+254,bateria_nao_carrega,,
+40,bateria_descarrega_rapido,,'não segura carga' lido como descarga rápida
+42,esquenta_muito,,
+233,so_funciona_na_tomada,,
+371,bateria_descarrega_rapido,,
+507,bateria_nao_carrega,,
+778,bateria_nao_carrega|bateria_descarrega_rapido,,
+267,tela_azul,,
+268,tela_azul|desliga_sozinho,,reinicia após BSOD
+269,desliga_sozinho,,reinicia sem uso
+60,ventoinha_barulhenta,,ruído ao abrir vários programas; inferido como ventoinha
+65,trava_com_frequencia,,trava em jogos
+68,nao_liga,,
+234,tela_azul,,
+560,esquenta_muito|ventoinha_barulhenta,,
+794,esquenta_muito|ventoinha_barulhenta,,
+279,sistema_nao_carrega,,contagem de RAM no boot e Windows não carrega
+282,trava_com_frequencia|desliga_sozinho,,
+80,desliga_sozinho|nao_liga,,
+88,sistema_nao_carrega,nao_liga,"'liga, mas não inicia': nao_liga=0"
+90,sistema_nao_carrega,nao_liga,"'liga, mas não inicia': nao_liga=0"
+441,lento_geral,,
+444,lento_geral,,
+445,lento_geral,,
+447,lento_geral,,
+97,usb_nao_reconhece,,
+110,usb_nao_reconhece,,
+111,data_hora_errada,,
+115,usb_nao_reconhece,,
+360,nao_liga,bipes_ao_ligar,'no POST beep': bipes=0
+403,nao_liga,,
+622,nao_liga,,
+167,wifi_nao_conecta,,
+173,wifi_nao_conecta,,
+181,wifi_nao_conecta,,
+462,conexao_cai,,
+476,conexao_cai,,
+488,conexao_cai,,
+704,wifi_nao_conecta,,
+301,sistema_nao_carrega,,
+306,sistema_nao_carrega,,tela preta com cursor piscando
+320,lento_geral,,
+215,erro_ao_salvar,,erro ao baixar arquivo lido como erro ao salvar
+228,tela_azul,,
+244,disco_nao_aparece,,partições não encontradas
+322,imagem_com_defeitos,,
+324,jogos_fps_baixo,,
+333,trava_com_frequencia,,trava sob carga
+148,jogos_fps_baixo,,
+205,trava_com_frequencia,,vídeo congela
+216,imagem_com_defeitos,,cores estranhas no jogo
+550,imagem_com_defeitos,,imagem pixelada
+1,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+2,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+6,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+186,microfone_nao_funciona,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+187,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+188,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+344,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+397,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+191,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+194,sem_som,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+28,bateria_descarrega_rapido,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+29,so_funciona_na_tomada,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+30,bateria_nao_carrega,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+32,so_funciona_na_tomada,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+34,so_funciona_na_tomada,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+212,so_funciona_na_tomada,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+252,bateria_nao_carrega,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+259,bateria_descarrega_rapido,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+355,bateria_descarrega_rapido|bateria_nao_carrega,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+362,bateria_nao_carrega,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+47,trava_com_frequencia,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+48,trava_com_frequencia|esquenta_muito,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+49,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+50,esquenta_muito,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+51,jogos_fps_baixo,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+52,esquenta_muito,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+264,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+265,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+378,ventoinha_barulhenta,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+391,trava_com_frequencia|lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+71,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+73,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+74,tela_azul,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+75,tela_azul,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+77,aviso_pouca_memoria,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+78,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+280,tela_azul,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+283,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+442,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+446,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+98,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+99,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+104,usb_nao_reconhece,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+289,nao_liga,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+294,usb_nao_reconhece,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+343,nao_liga,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+352,nao_liga,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+358,nao_liga,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+454,nao_liga,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+464,nao_liga,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+117,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+118,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+119,copia_lenta,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+122,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+126,erro_ao_salvar,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+129,erro_ao_salvar,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+300,disco_nao_aparece,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+302,sistema_nao_carrega,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+459,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+536,lento_geral,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+140,imagem_com_defeitos,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+143,jogos_fps_baixo,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+144,imagem_com_defeitos,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+150,imagem_com_defeitos,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+152,trava_com_frequencia,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+153,imagem_pisca,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+321,imagem_com_defeitos,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+329,imagem_com_defeitos,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+545,imagem_com_defeitos,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+551,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+162,wifi_nao_conecta,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+163,conexao_cai,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+164,wifi_nao_conecta,conectado_sem_internet,Não consegue conectar ao Wi-Fi; marcado 0 para conectado_sem_internet porque não está conectado à rede.
+165,conexao_cai,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+166,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+169,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+338,conexao_cai,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+366,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+400,wifi_nao_conecta,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos.
+172,,,Anotação conservadora: apenas sintomas explicitamente descritos no relato; demais campos permanecem desconhecidos. Revisão: removida marcação sem evidência suficiente para a pergunta específica.
+210,desliga_em_tarefa_pesada,,Relato afirma que o computador desliga durante um jogo; evidência direta para tarefa pesada.
+171,conectado_sem_internet,,"Windows indica conexão com a Internet, mas o usuário não consegue acessar o Google."
+278,bipes_ao_ligar,,Relato descreve emissão contínua de bipes durante a inicialização.

@@ -2,7 +2,7 @@
 
 Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóstico. O passo a passo de uso está no [README](../README.md). As falhas, os sintomas e o formato da base estão no [dicionário de dados](dicionario_dados.md). O formato das sessões está em [formato_historico.md](formato_historico.md).
 
-> Versão inicial. Será revisada quando a base real e as classes estiverem fechadas.
+**Situação da base de dados:** a base processada foi construída a partir dos relatos do FACTO e de anotações da equipe. Ela contém 140 casos distribuídos entre as oito classes de falha, com 27 características binárias. A procedência dos casos é mantida separadamente para permitir rastrear a origem dos registros. Os casos sintéticos são identificados na documentação de procedência.
 
 ## Escopo
 
@@ -17,23 +17,23 @@ Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóst
 
 ## Modelagem PEAS
 
-| Componente | Descrição |
-| --- | --- |
-| **Medida de desempenho** | Acerto da primeira hipótese, acerto no top 3 e número médio de perguntas por sessão. Um bom agente acerta a falha fazendo poucas perguntas. |
-| **Ambiente** | Um usuário com um computador que apresenta uma das oito falhas do projeto. O agente não vê o equipamento e conhece a situação apenas pelas respostas. |
-| **Atuadores** | Fazer a próxima pergunta, apresentar o diagnóstico (a hipótese líder ou até três hipóteses) e exibir o histórico do raciocínio no painel. |
-| **Sensores** | As respostas do usuário: sim, não ou não sei. |
+| Componente               | Descrição                                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Medida de desempenho** | Acerto da primeira hipótese, acerto no top 3 e número médio de perguntas por sessão. Um bom agente acerta a falha fazendo poucas perguntas.           |
+| **Ambiente**             | Um usuário com um computador que apresenta uma das oito falhas do projeto. O agente não vê o equipamento e conhece a situação apenas pelas respostas. |
+| **Atuadores**            | Fazer a próxima pergunta, apresentar o diagnóstico (a hipótese líder ou até três hipóteses) e exibir o histórico do raciocínio no painel.             |
+| **Sensores**             | As respostas do usuário: sim, não ou não sei.                                                                                                         |
 
 ## Propriedades do ambiente
 
-| Propriedade | Classificação | Justificativa |
-| --- | --- | --- |
-| Observabilidade | Parcialmente observável | A falha real fica oculta. O agente só recebe as respostas. |
-| Determinismo | Estocástico | Um mesmo sintoma aparece em várias falhas, e o usuário pode responder errado ou não saber. |
-| Episódios | Sequencial | Cada resposta muda as probabilidades e influencia a escolha da próxima pergunta. |
-| Dinâmica | Estático | A falha não muda durante a entrevista. |
-| Estados e ações | Discreto | O número de perguntas, respostas e falhas é finito. |
-| Agentes | Agente único | Só o agente decide. O usuário faz parte do ambiente. |
+| Propriedade     | Classificação           | Justificativa                                                                              |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
+| Observabilidade | Parcialmente observável | A falha real fica oculta. O agente só recebe as respostas.                                 |
+| Determinismo    | Estocástico             | Um mesmo sintoma aparece em várias falhas, e o usuário pode responder errado ou não saber. |
+| Episódios       | Sequencial              | Cada resposta muda as probabilidades e influencia a escolha da próxima pergunta.           |
+| Dinâmica        | Estático                | A falha não muda durante a entrevista.                                                     |
+| Estados e ações | Discreto                | O número de perguntas, respostas e falhas é finito.                                        |
+| Agentes         | Agente único            | Só o agente decide. O usuário faz parte do ambiente.                                       |
 
 ## Arquitetura
 
@@ -95,28 +95,28 @@ O agente escolhe a pergunta de maior ganho, ou seja, a que deve reduzir mais a i
 
 Depois de cada resposta, o motor verifica, nesta ordem:
 
-| Motivo | Condição | Resultado exibido |
-| --- | --- | --- |
-| Confiança | A falha líder tem probabilidade ≥ τ **e** supera a segunda em pelo menos Δ. | A falha líder. |
-| Limite de perguntas | O número de respostas chegou a n_max. | As três falhas mais prováveis. |
-| Sem perguntas | Todos os sintomas já foram perguntados. | As três falhas mais prováveis. |
+| Motivo              | Condição                                                                    | Resultado exibido              |
+| ------------------- | --------------------------------------------------------------------------- | ------------------------------ |
+| Confiança           | A falha líder tem probabilidade ≥ τ **e** supera a segunda em pelo menos Δ. | A falha líder.                 |
+| Limite de perguntas | O número de respostas chegou a n_max.                                       | As três falhas mais prováveis. |
+| Sem perguntas       | Todos os sintomas já foram perguntados.                                     | As três falhas mais prováveis. |
 
 Os valores padrão são τ = 0,8, Δ = 0,2 e n_max = 10, e podem ser ajustados na interface.
 
 ## Decisões da equipe
 
-| Decisão | Motivo |
-| --- | --- |
-| Usar Naive Bayes em vez de rede bayesiana. | [A PREENCHER] |
-| Implementar tudo em Python, em uma aplicação única com Streamlit. | Python é obrigatório na disciplina. Streamlit permite montar a interface sem uma API separada. |
-| Usar o FACTO como fonte dos relatos. | [A PREENCHER] |
-| Tratar "não sei" como ausência de evidência. | Evita que uma resposta incerta mude o diagnóstico em qualquer direção. |
-| Exigir τ e Δ juntos para parar por confiança. | Evita encerrar a entrevista quando duas falhas estão próximas, mesmo que a primeira tenha probabilidade alta. |
-| Limitar o escopo a hardware e rede, sem classe de sistema operacional. | O FACTO não tem rótulo de sistema operacional, e as oito falhas correspondem aos oito rótulos do FACTO. |
+| Decisão                                                                | Motivo                                                                                                        |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Usar Naive Bayes em vez de rede bayesiana.                             | [A PREENCHER]                                                                                                 |
+| Implementar tudo em Python, em uma aplicação única com Streamlit.      | Python é obrigatório na disciplina. Streamlit permite montar a interface sem uma API separada.                |
+| Usar o FACTO como fonte dos relatos.                                   | [A PREENCHER]                                                                                                 |
+| Tratar "não sei" como ausência de evidência.                           | Evita que uma resposta incerta mude o diagnóstico em qualquer direção.                                        |
+| Exigir τ e Δ juntos para parar por confiança.                          | Evita encerrar a entrevista quando duas falhas estão próximas, mesmo que a primeira tenha probabilidade alta. |
+| Limitar o escopo a hardware e rede, sem classe de sistema operacional. | O FACTO não tem rótulo de sistema operacional, e as oito falhas correspondem aos oito rótulos do FACTO.       |
 
 ## Referências
 
-- RUSSELL, Stuart; NORVIG, Peter. *Artificial Intelligence: A Modern Approach*. 4. ed.
+- RUSSELL, Stuart; NORVIG, Peter. _Artificial Intelligence: A Modern Approach_. 4. ed.
 - UC Berkeley. CS188: Introduction to Artificial Intelligence.
 - Documentação do scikit-learn: `BernoulliNB`.
 - FACTO. Disponível em: https://github.com/malu-maia/FACTO
