@@ -1,6 +1,6 @@
 # Histórico da entrevista
 
-Para acompanhar uma sessão, chame `entrevista.historico()`. Dá para consultar o histórico desde a primeira pergunta. Ele vem como um dicionário Python que pode ser salvo em JSON. O motor já usa a versão 1. A integração com o painel e a avaliação fica para a próxima etapa.
+Para acompanhar uma sessão, chame `entrevista.historico()`. Dá para consultar o histórico desde a primeira pergunta. Ele vem como um dicionário Python que pode ser salvo em JSON. O motor usa a versão 1. No Streamlit, abra **Ver trajetória da entrevista** para acompanhar as probabilidades das falhas e comparar as perguntas candidatas em cada rodada.
 
 Uma forma de ler o histórico é pegar uma rodada e fazer duas perguntas. Por que o agente escolheu esse sintoma? Veja `ganhos`. O que mudou no diagnóstico com a resposta? Compare `antes` e `depois`. Há uma sessão completa, feita com o CSV de exemplo e `alpha=1`, em [sessao_exemplo.json](../data/processed/sessao_exemplo.json).
 

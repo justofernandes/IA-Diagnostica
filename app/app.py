@@ -9,6 +9,7 @@ sys.path.insert(0, str(RAIZ))
 
 from src.modelo import CAMINHO_MODELO_PADRAO, carregar_modelo
 from src.motor import Entrevista
+from app.painel import mostrar_painel
 
 
 @st.cache_resource
@@ -43,13 +44,13 @@ if reiniciar or "entrevista" not in st.session_state:
 entrevista = st.session_state.entrevista
 sintoma = entrevista.proxima_pergunta()
 historico = entrevista.historico()
-if sintoma is not None:
-    arquivo = RAIZ / "data/processed/perguntas.csv"
-    perguntas = {}
-    if arquivo.is_file():
-        with arquivo.open(encoding="utf-8-sig", newline="") as entrada:
-            perguntas = {linha["sintoma"]: linha["pergunta"] for linha in csv.DictReader(entrada)}
+arquivo = RAIZ / "data/processed/perguntas.csv"
+perguntas = {}
+if arquivo.is_file():
+    with arquivo.open(encoding="utf-8-sig", newline="") as entrada:
+        perguntas = {linha["sintoma"]: linha["pergunta"] for linha in csv.DictReader(entrada)}
 
+if sintoma is not None:
     st.caption(f"Pergunta {len(historico['rodadas']) + 1}")
     st.subheader(perguntas.get(sintoma, sintoma))
     for coluna, (texto, valor) in zip(st.columns(3), [("Sim", "sim"), ("Não", "nao"), ("Não sei", "nao_sei")]):
@@ -68,3 +69,6 @@ else:
 
 for falha, chance in hipoteses:
     st.progress(chance, text=f"{falha.replace('_', ' ')} · {chance:.1%}")
+
+with st.expander("Ver trajetória da entrevista"):
+    mostrar_painel(historico, perguntas)

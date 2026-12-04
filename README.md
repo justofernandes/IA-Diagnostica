@@ -28,7 +28,7 @@ O [dicionário de dados](docs/dicionario_dados.md) define o formato e o tratamen
 
 ## Gráficos e avaliação
 
-Os gráficos serão produzidos por scripts Python. As figuras do relatório serão exportadas para `docs/figuras/`. A interface leva o histórico da sessão ao painel, e os scripts de avaliação chamam o mesmo motor para reproduzir os resultados em casos rotulados.
+Os [comandos de execução](#executar) geram os gráficos da base e da avaliação das entrevistas. O painel do Streamlit mostra o histórico da sessão em andamento, e o simulador usa o mesmo motor para avaliar casos rotulados.
 
 | Análise | Dados usados | Saídas previstas |
 | --- | --- | --- |
@@ -81,11 +81,24 @@ Rode os comandos na pasta raiz do projeto.
 
 | Tarefa | Comando |
 | --- | --- |
-| Treinar o modelo com o CSV de exemplo | `.\.venv\Scripts\python.exe -m src.modelo` |
-| Resumir o CSV de exemplo | `.\.venv\Scripts\python.exe scripts/analisar_dados.py` |
+| Treinar o modelo com a base do projeto | `.\.venv\Scripts\python.exe -m src.modelo` |
+| Treinar o modelo com o CSV de exemplo | `.\.venv\Scripts\python.exe -m src.modelo data/processed/dataset_exemplo.csv` |
+| Resumir a base do projeto | `.\.venv\Scripts\python.exe scripts/analisar_dados.py` |
 | Resumir outro CSV | `.\.venv\Scripts\python.exe scripts/analisar_dados.py caminho/para/casos.csv` |
+| Gerar os cinco gráficos da base | `.\.venv\Scripts\python.exe scripts/gerar_graficos.py data/processed/dataset.csv` |
+| Simular entrevistas e gerar o relatório | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py` |
+| Simular entrevistas e mostrar o resumo no terminal | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py --sem-relatorio` |
 | Rodar os testes | `.\.venv\Scripts\python.exe -m pytest` |
 
-No Linux ou macOS, use `.venv/bin/python` no lugar de `.\.venv\Scripts\python.exe`.
+Se você criou o ambiente Windows como `.venv312`, substitua `.venv` por `.venv312` nos comandos. No Linux ou macOS, use `.venv/bin/python`.
 
-Para abrir a entrevista, treine o modelo de exemplo uma vez com o comando da tabela. Com o ambiente virtual ativo, rode `streamlit run app/app.py`. No Windows, também é possível iniciar sem ativar o ambiente com `.\.venv\Scripts\python.exe -m streamlit run app/app.py`.
+Por padrão, o treino usa `data/processed/dataset_treino.csv`. Para usar outro CSV com sintomas preenchidos em 0 ou 1, passe o caminho depois de `-m src.modelo`. Cada treino atualiza `models/modelo_diagnostico.joblib`, que o Streamlit carrega para a entrevista.
+
+Para abrir a entrevista, treine o modelo uma vez com o comando da tabela. Com o ambiente virtual ativo, rode `streamlit run app/app.py`. No Windows, também é possível iniciar sem ativar o ambiente com `.\.venv\Scripts\python.exe -m streamlit run app/app.py`.
+
+### Onde encontrar os gráficos
+
+Se o Streamlit já estiver aberto, use outro terminal na raiz do projeto para rodar os scripts.
+
+- `gerar_graficos.py` grava cinco figuras em [`docs/figuras/`](docs/figuras/). Elas mostram casos por falha, frequência, respostas desconhecidas, especificidade e coocorrência de sintomas.
+- `simular_entrevistas.py` grava o [relatório da avaliação](docs/avaliacao_entrevistas.md) e o [gráfico de acurácia por média de perguntas](docs/figuras/curva_entrevistas.png). A opção `--sem-relatorio` mostra as métricas no terminal e preserva os arquivos que já foram gerados.

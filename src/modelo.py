@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 
 import joblib
@@ -14,6 +15,7 @@ from src.dados import (
 from src.motor import calcular_ranking
 
 CAMINHO_MODELO_PADRAO = Path("models/modelo_diagnostico.joblib")
+CSV_TREINO_PADRAO = Path("data/processed/dataset_treino.csv")
 
 
 def treinar_modelo(
@@ -62,10 +64,15 @@ def carregar_modelo(caminho_modelo: str | Path = CAMINHO_MODELO_PADRAO) -> Pipel
 
 
 if __name__ == "__main__":
-    caminho = Path("data/processed/dataset_exemplo.csv")
+    parser = argparse.ArgumentParser(description="Treina o modelo de diagnóstico.")
+    parser.add_argument(
+        "csv", nargs="?", type=Path, default=CSV_TREINO_PADRAO,
+        help=f"CSV de treino com sintomas em 0 ou 1 (padrão: {CSV_TREINO_PADRAO.as_posix()}).",
+    )
+    args = parser.parse_args()
 
-    modelo = treinar_modelo(caminho)
-    print("Modelo treinado!")
+    modelo = treinar_modelo(args.csv)
+    print(f"Modelo treinado com: {args.csv}")
     print(f"Classes: {list(modelo.classes_)}")
     print(f"Modelo salvo em: {CAMINHO_MODELO_PADRAO}")
 

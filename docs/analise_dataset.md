@@ -84,3 +84,11 @@ Na raiz do projeto:
 ```bash
 python scripts/analisar_dados.py
 ```
+
+## Figuras da base
+
+Na raiz do projeto, execute `python scripts/gerar_graficos.py data/processed/dataset.csv`. Use o CSV com os campos em branco para preservar os sintomas desconhecidos. As cinco figuras ficam em [figuras](figuras/).
+
+A frequência de um sintoma é a fração de respostas positivas entre as conhecidas. A especificidade usada aqui é log₂(frequência na classe / frequência geral do sintoma). Um valor 1 indica o dobro da frequência geral. Cinza indica falta de observações ou, na especificidade, uma razão sem logaritmo finito. Com poucas negativas confirmadas, frequências próximas de 100% podem representar poucos relatos.
+
+O mapa de coocorrência usa apenas casos em que os dois sintomas têm resposta conhecida. Os denominadores estão em [conhecidos_por_classe.csv](figuras/conhecidos_por_classe.csv) e [pares_conhecidos.csv](figuras/pares_conhecidos.csv). O percentual de desconhecidos usa todos os casos.
