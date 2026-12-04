@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import mean
 
 import numpy as np
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
@@ -18,6 +18,7 @@ from src.motor import Entrevista
 
 
 SEMENTE = 42
+N_DOBRAS = 2
 CENARIOS = (0.0, 0.1, 0.3)
 CONFIGURACOES = tuple(product((0.5, 0.65, 0.8), (0.1, 0.2, 0.3), (5, 10, 15)))
 RESPOSTAS = {0: "nao", 1: "sim"}
@@ -32,14 +33,38 @@ class Metricas:
     paradas: Counter
 
 
-def separar_casos(dados):
-    treino, reserva = train_test_split(
-        dados, test_size=0.4, stratify=dados["falha"], random_state=SEMENTE,
-    )
-    validacao, teste = train_test_split(
-        reserva, test_size=0.5, stratify=reserva["falha"], random_state=SEMENTE,
-    )
-    return treino, validacao, teste
+def carregar_divisao_oficial(pasta):
+    originais = carregar_csv(pasta / "dataset.csv")
+    # A divisão oficial mantém a primeira ocorrência de cada linha binária.
+    binarios = originais.fillna(0).drop_duplicates().rename_axis("linha_original").reset_index()
+    colunas = originais.columns.tolist()
+    conjuntos = []
+    for nome in ("treino", "teste"):
+        caminho = pasta / f"divisao_{nome}.csv"
+        oficial = carregar_csv(caminho)
+        if set(oficial.columns) != set(colunas):
+            raise ValueError(f"As colunas de {caminho.name} não correspondem às de dataset.csv.")
+        linhas = oficial.merge(binarios, on=colunas, how="left", validate="one_to_one")["linha_original"]
+        if linhas.isna().any():
+            raise ValueError(f"Há casos de {caminho.name} sem correspondência em dataset.csv.")
+        conjuntos.append(originais.loc[linhas.astype(int)])
+
+    treino, teste = conjuntos
+    if not treino.index.intersection(teste.index).empty:
+        raise ValueError("A divisão oficial tem casos em comum no treino e no teste.")
+    return treino, teste
+
+
+def preparar_validacao(treino):
+    if treino["falha"].value_counts().min() < N_DOBRAS:
+        raise ValueError(f"A validação precisa de pelo menos {N_DOBRAS} casos de treino por falha.")
+    particao = StratifiedKFold(n_splits=N_DOBRAS, shuffle=True, random_state=SEMENTE)
+    dobras = []
+    for indices_ajuste, indices_validacao in particao.split(treino, treino["falha"]):
+        modelo = treinar_modelo(treino.iloc[indices_ajuste].fillna(0), caminho_saida=None)
+        cenarios = preparar_cenarios(treino.iloc[indices_validacao])
+        dobras.append((modelo, cenarios))
+    return dobras
 
 
 def preparar_cenarios(dados):
@@ -57,22 +82,23 @@ def preparar_cenarios(dados):
     return cenarios
 
 
-def avaliar(modelo, casos, parametros):
-    acertos = acertos_top3 = total_perguntas = 0
+def avaliar(sessoes, parametros):
+    total = acertos = acertos_top3 = total_perguntas = 0
     paradas = Counter()
-    for respostas, falha in casos:
-        entrevista = Entrevista(modelo, *parametros)
-        while (sintoma := entrevista.proxima_pergunta()) is not None:
-            entrevista.responder(RESPOSTAS.get(respostas[sintoma], "nao_sei"))
+    for modelo, casos in sessoes:
+        total += len(casos)
+        for respostas, falha in casos:
+            entrevista = Entrevista(modelo, *parametros)
+            while (sintoma := entrevista.proxima_pergunta()) is not None:
+                entrevista.responder(RESPOSTAS.get(respostas[sintoma], "nao_sei"))
 
-        historico = entrevista.historico()
-        primeiras = [nome for nome, _ in historico["hipoteses"][:3]]
-        acertos += primeiras[0] == falha
-        acertos_top3 += falha in primeiras
-        total_perguntas += len(historico["rodadas"])
-        paradas[historico["parada"]] += 1
+            historico = entrevista.historico()
+            primeiras = [nome for nome, _ in historico["hipoteses"][:3]]
+            acertos += primeiras[0] == falha
+            acertos_top3 += falha in primeiras
+            total_perguntas += len(historico["rodadas"])
+            paradas[historico["parada"]] += 1
 
-    total = len(casos)
     return Metricas(acertos / total, acertos_top3 / total, total_perguntas / total, paradas)
 
 
@@ -145,23 +171,32 @@ def salvar_relatorio(destino, tamanhos, escolhidos, validacao, teste):
     figuras.mkdir(parents=True, exist_ok=True)
     salvar_curva(validacao, escolhidos, figuras / "curva_entrevistas.png")
     tau, delta, n_max = escolhidos
-    treino, total_validacao, total_teste = tamanhos
+    total_treino, total_teste = tamanhos
     linhas = [
         "# Avaliação das entrevistas",
         "",
-        f"A base foi dividida por classe com semente `{SEMENTE}`. Foram usados {treino} casos para treino, "
-        f"{total_validacao} para validação e {total_teste} para teste. A base mistura relatos reais e sintéticos. "
-        "As métricas descrevem os casos desta divisão.",
+        f"Foi usada a divisão oficial do projeto, com {total_treino} casos de treino e {total_teste} de teste. "
+        "A base mistura relatos reais e sintéticos. Cada caso de teste tem um peso considerável na acurácia.",
         "",
-        "O modelo foi treinado com os campos vazios preenchidos com `0`, conforme o preparo da base do projeto. "
-        "Nas entrevistas, os campos vazios viraram **Não sei**. Em cada conjunto, foi sorteada uma ordem fixa "
+        "As respostas foram recuperadas de `dataset.csv`, mantendo o primeiro registro quando várias linhas "
+        "geram o mesmo caso binário da divisão. Os campos vazios foram preenchidos com `0` no treino do modelo "
+        "e viraram **Não sei** nas entrevistas. Em cada conjunto, foi sorteada uma ordem fixa "
         "para as respostas conhecidas. Os cenários ocultaram 0%, 10% ou 30% dessas respostas, arredondando ao inteiro "
         "mais próximo. Cada combinação recebeu os mesmos casos e máscaras dentro de cada cenário.",
         "",
         "A acurácia usa a primeira hipótese do ranking final, e o top 3 usa as três primeiras. "
         "As colunas de parada contam quantas entrevistas terminaram por cada motivo.",
         "",
+        "## Relação com a avaliação do classificador",
+        "",
+        "Na avaliação do classificador (#4), o modo entrevista considera todos os sintomas presentes de uma vez e trata cada `0` do CSV binário como **Não sei**. "
+        "O simulador (#18) usa a mesma divisão de treino e teste e responde uma pergunta por vez com os dados do relato original: `1` significa **Sim**, `0` explícito significa **Não** e campo vazio significa **Não sei**. "
+        "Isso permite medir quantas perguntas o agente faz até encerrar a entrevista, além do acerto do diagnóstico.",
+        "",
         "## Validação",
+        "",
+        f"A validação cruzada estratificada usou {N_DOBRAS} dobras do treino e semente `{SEMENTE}`. "
+        "Cada caso foi entrevistado uma vez por cenário, com um modelo ajustado na outra dobra.",
         "",
         f"Das {len(validacao)} combinações, foi escolhida `tau={tau}`, `delta={delta}` e `n_max={n_max}`. "
         "A escolha maximiza a acurácia média dos três cenários. Em caso de empate, prioriza menos perguntas, "
@@ -180,7 +215,7 @@ def salvar_relatorio(destino, tamanhos, escolhidos, validacao, teste):
         "",
         "## Teste final",
         "",
-        "O conjunto de teste foi avaliado com os limites definidos na validação.",
+        "O modelo foi ajustado com todo o treino oficial. O teste foi avaliado com os limites definidos na validação.",
         "",
         tabela_cenarios(teste),
         "",
@@ -196,21 +231,23 @@ def main():
     parser.add_argument("--sem-relatorio", action="store_true", help="Mostra o resumo no terminal sem gravar arquivos.")
     args = parser.parse_args()
 
-    dados = carregar_csv(RAIZ / "data/processed/dataset.csv")
-    treino, validacao, teste = separar_casos(dados)
-    modelo = treinar_modelo(treino.fillna(0), caminho_saida=None)
-    cenarios_validacao = preparar_cenarios(validacao)
+    treino, teste = carregar_divisao_oficial(RAIZ / "data/processed")
+    dobras = preparar_validacao(treino)
+    sessoes_validacao = {
+        taxa: [(modelo, cenarios[taxa]) for modelo, cenarios in dobras] for taxa in CENARIOS
+    }
     resultados_validacao = {
-        parametros: {taxa: avaliar(modelo, casos, parametros) for taxa, casos in cenarios_validacao.items()}
+        parametros: {taxa: avaliar(sessoes, parametros) for taxa, sessoes in sessoes_validacao.items()}
         for parametros in CONFIGURACOES
     }
     escolhidos = escolher_parametros(resultados_validacao)
+    modelo = treinar_modelo(treino.fillna(0), caminho_saida=None)
     resultados_teste = {
-        taxa: avaliar(modelo, casos, escolhidos) for taxa, casos in preparar_cenarios(teste).items()
+        taxa: avaliar([(modelo, casos)], escolhidos) for taxa, casos in preparar_cenarios(teste).items()
     }
 
     tau, delta, n_max = escolhidos
-    print(f"Treino: {len(treino)} casos | Validação: {len(validacao)} | Teste: {len(teste)}")
+    print(f"Treino: {len(treino)} casos (validação em {N_DOBRAS} dobras) | Teste oficial: {len(teste)} casos")
     print(f"Parâmetros escolhidos na validação: tau={tau}, delta={delta}, n_max={n_max}")
     print("\nValidação com os parâmetros escolhidos")
     print(tabela_cenarios(resultados_validacao[escolhidos]))
@@ -218,7 +255,7 @@ def main():
     print(tabela_cenarios(resultados_teste))
     if not args.sem_relatorio:
         salvar_relatorio(
-            RAIZ / "docs", (len(treino), len(validacao), len(teste)),
+            RAIZ / "docs", (len(treino), len(teste)),
             escolhidos, resultados_validacao, resultados_teste,
         )
         print("\nRelatório salvo em docs/avaliacao_entrevistas.md.")

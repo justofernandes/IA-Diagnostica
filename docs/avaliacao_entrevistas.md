@@ -1,12 +1,18 @@
 # Avaliação das entrevistas
 
-A base foi dividida por classe com semente `42`. Foram usados 84 casos para treino, 28 para validação e 28 para teste. A base mistura relatos reais e sintéticos. As métricas descrevem os casos desta divisão.
+Foi usada a divisão oficial do projeto, com 40 casos de treino e 10 de teste. A base mistura relatos reais e sintéticos. Cada caso de teste tem um peso considerável na acurácia.
 
-O modelo foi treinado com os campos vazios preenchidos com `0`, conforme o preparo da base do projeto. Nas entrevistas, os campos vazios viraram **Não sei**. Em cada conjunto, foi sorteada uma ordem fixa para as respostas conhecidas. Os cenários ocultaram 0%, 10% ou 30% dessas respostas, arredondando ao inteiro mais próximo. Cada combinação recebeu os mesmos casos e máscaras dentro de cada cenário.
+As respostas foram recuperadas de `dataset.csv`, mantendo o primeiro registro quando várias linhas geram o mesmo caso binário da divisão. Os campos vazios foram preenchidos com `0` no treino do modelo e viraram **Não sei** nas entrevistas. Em cada conjunto, foi sorteada uma ordem fixa para as respostas conhecidas. Os cenários ocultaram 0%, 10% ou 30% dessas respostas, arredondando ao inteiro mais próximo. Cada combinação recebeu os mesmos casos e máscaras dentro de cada cenário.
 
 A acurácia usa a primeira hipótese do ranking final, e o top 3 usa as três primeiras. As colunas de parada contam quantas entrevistas terminaram por cada motivo.
 
+## Relação com a avaliação do classificador
+
+Na avaliação do classificador (#4), o modo entrevista considera todos os sintomas presentes de uma vez e trata cada `0` do CSV binário como **Não sei**. O simulador (#18) usa a mesma divisão de treino e teste e responde uma pergunta por vez com os dados do relato original: `1` significa **Sim**, `0` explícito significa **Não** e campo vazio significa **Não sei**. Isso permite medir quantas perguntas o agente faz até encerrar a entrevista, além do acerto do diagnóstico.
+
 ## Validação
+
+A validação cruzada estratificada usou 2 dobras do treino e semente `42`. Cada caso foi entrevistado uma vez por cenário, com um modelo ajustado na outra dobra.
 
 Das 27 combinações, foi escolhida `tau=0.5`, `delta=0.1` e `n_max=15`. A escolha maximiza a acurácia média dos três cenários. Em caso de empate, prioriza menos perguntas, depois maior top 3 e, por fim, a ordem dos parâmetros.
 
@@ -16,50 +22,50 @@ A linha liga as combinações que aumentam a acurácia ao fazer mais perguntas. 
 
 | Tau | Delta | Limite | Acurácia média | Top 3 médio | Média de perguntas |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.5 | 0.1 | 5 | 34.5% | 59.5% | 4.81 |
-| 0.5 | 0.1 | 10 | 40.5% | 63.1% | 9.57 |
-| 0.5 | 0.1 | 15 | 59.5% | 73.8% | 14.19 |
-| 0.5 | 0.2 | 5 | 34.5% | 59.5% | 4.81 |
-| 0.5 | 0.2 | 10 | 40.5% | 63.1% | 9.57 |
-| 0.5 | 0.2 | 15 | 59.5% | 73.8% | 14.19 |
-| 0.5 | 0.3 | 5 | 34.5% | 59.5% | 4.81 |
-| 0.5 | 0.3 | 10 | 40.5% | 63.1% | 9.57 |
-| 0.5 | 0.3 | 15 | 59.5% | 73.8% | 14.19 |
-| 0.65 | 0.1 | 5 | 34.5% | 59.5% | 5.00 |
-| 0.65 | 0.1 | 10 | 40.5% | 63.1% | 10.00 |
-| 0.65 | 0.1 | 15 | 59.5% | 73.8% | 14.86 |
-| 0.65 | 0.2 | 5 | 34.5% | 59.5% | 5.00 |
-| 0.65 | 0.2 | 10 | 40.5% | 63.1% | 10.00 |
-| 0.65 | 0.2 | 15 | 59.5% | 73.8% | 14.86 |
-| 0.65 | 0.3 | 5 | 34.5% | 59.5% | 5.00 |
-| 0.65 | 0.3 | 10 | 40.5% | 63.1% | 10.00 |
-| 0.65 | 0.3 | 15 | 59.5% | 73.8% | 14.86 |
-| 0.8 | 0.1 | 5 | 34.5% | 59.5% | 5.00 |
-| 0.8 | 0.1 | 10 | 40.5% | 63.1% | 10.00 |
-| 0.8 | 0.1 | 15 | 59.5% | 73.8% | 15.00 |
-| 0.8 | 0.2 | 5 | 34.5% | 59.5% | 5.00 |
-| 0.8 | 0.2 | 10 | 40.5% | 63.1% | 10.00 |
-| 0.8 | 0.2 | 15 | 59.5% | 73.8% | 15.00 |
-| 0.8 | 0.3 | 5 | 34.5% | 59.5% | 5.00 |
-| 0.8 | 0.3 | 10 | 40.5% | 63.1% | 10.00 |
-| 0.8 | 0.3 | 15 | 59.5% | 73.8% | 15.00 |
+| 0.5 | 0.1 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.5 | 0.1 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.5 | 0.1 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.5 | 0.2 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.5 | 0.2 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.5 | 0.2 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.5 | 0.3 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.5 | 0.3 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.5 | 0.3 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.65 | 0.1 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.65 | 0.1 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.65 | 0.1 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.65 | 0.2 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.65 | 0.2 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.65 | 0.2 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.65 | 0.3 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.65 | 0.3 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.65 | 0.3 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.8 | 0.1 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.8 | 0.1 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.8 | 0.1 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.8 | 0.2 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.8 | 0.2 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.8 | 0.2 | 15 | 21.7% | 60.8% | 15.00 |
+| 0.8 | 0.3 | 5 | 19.2% | 63.3% | 5.00 |
+| 0.8 | 0.3 | 10 | 19.2% | 63.3% | 10.00 |
+| 0.8 | 0.3 | 15 | 21.7% | 60.8% | 15.00 |
 
 ### Resultados da combinação escolhida na validação
 
 | Não sei adicional | Acurácia | Top 3 | Média de perguntas | Confiança | Limite | Sem perguntas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0% | 64.3% | 78.6% | 13.79 | 4 | 24 | 0 |
-| 10% | 60.7% | 75.0% | 14.29 | 3 | 25 | 0 |
-| 30% | 53.6% | 67.9% | 14.50 | 1 | 27 | 0 |
+| 0% | 20.0% | 62.5% | 15.00 | 0 | 40 | 0 |
+| 10% | 22.5% | 62.5% | 15.00 | 0 | 40 | 0 |
+| 30% | 22.5% | 57.5% | 15.00 | 0 | 40 | 0 |
 
 ## Teste final
 
-O conjunto de teste foi avaliado com os limites definidos na validação.
+O modelo foi ajustado com todo o treino oficial. O teste foi avaliado com os limites definidos na validação.
 
 | Não sei adicional | Acurácia | Top 3 | Média de perguntas | Confiança | Limite | Sem perguntas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0% | 46.4% | 75.0% | 13.36 | 4 | 24 | 0 |
-| 10% | 42.9% | 71.4% | 13.86 | 3 | 25 | 0 |
-| 30% | 35.7% | 60.7% | 14.00 | 2 | 26 | 0 |
+| 0% | 30.0% | 70.0% | 15.00 | 0 | 10 | 0 |
+| 10% | 30.0% | 70.0% | 15.00 | 0 | 10 | 0 |
+| 30% | 20.0% | 60.0% | 15.00 | 0 | 10 | 0 |
 
 Para reproduzir, execute `python scripts/simular_entrevistas.py` na raiz do projeto. Use `--sem-relatorio` para consultar o resumo no terminal.
