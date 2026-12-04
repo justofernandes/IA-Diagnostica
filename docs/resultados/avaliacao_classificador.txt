@@ -1,0 +1,48 @@
+Casos: 40 de treino e 10 de teste
+
+Acurácia no treino: 30.00%
+Acurácia no teste:  30.00%
+Linha de base:      30.00%
+Modo entrevista (só sintomas presentes): top 1 = 30.00%, top 3 = 70.00%
+
+== BernoulliNB (alpha=1.0) ==
+                     precision    recall  f1-score   support
+
+falha_armazenamento      0.000     0.000     0.000         1
+        falha_audio      0.000     0.000     0.000         1
+      falha_bateria      0.000     0.000     0.000         1
+    falha_placa_mae      0.000     0.000     0.000         1
+  falha_placa_video      0.000     0.000     0.000         1
+          falha_ram      0.000     0.000     0.000         1
+         falha_rede      0.000     0.000     0.000         1
+   superaquecimento      0.300     1.000     0.462         3
+
+           accuracy                          0.300        10
+          macro avg      0.037     0.125     0.058        10
+       weighted avg      0.090     0.300     0.138        10
+
+== DummyClassifier (mais frequente) ==
+                     precision    recall  f1-score   support
+
+falha_armazenamento      0.000     0.000     0.000         1
+        falha_audio      0.000     0.000     0.000         1
+      falha_bateria      0.000     0.000     0.000         1
+    falha_placa_mae      0.000     0.000     0.000         1
+  falha_placa_video      0.000     0.000     0.000         1
+          falha_ram      0.000     0.000     0.000         1
+         falha_rede      0.000     0.000     0.000         1
+   superaquecimento      0.300     1.000     0.462         3
+
+           accuracy                          0.300        10
+          macro avg      0.037     0.125     0.058        10
+       weighted avg      0.090     0.300     0.138        10
+
+== Erros no teste ==
+                 falha          prevista
+0        falha_bateria  superaquecimento
+2    falha_placa_video  superaquecimento
+3          falha_audio  superaquecimento
+4  falha_armazenamento  superaquecimento
+6           falha_rede  superaquecimento
+7            falha_ram  superaquecimento
+9      falha_placa_mae  superaquecimento
