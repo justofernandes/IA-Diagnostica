@@ -55,6 +55,23 @@ O ciclo de cada rodada é:
 3. Receber a resposta e atualizar as probabilidades.
 4. Verificar as regras de parada.
 
+## Divisão dos dados
+
+A divisão usa `data/processed/dataset_treino.csv`, a versão da base em que os campos vazios foram convertidos para `0`. A função `dividir_treino_teste`, em `src/dados.py`, faz a separação.
+
+1. **Remoção de duplicatas.** Como 96,3% dos sintomas são desconhecidos e viram `0`, muitos relatos diferentes ficam com o mesmo padrão. Dos 140 casos, apenas 50 são únicos. As linhas repetidas são removidas antes da divisão, para que o teste não tenha cópias de casos do treino.
+2. **Treino e teste.** Os 50 casos são divididos em 80% para treino (40 casos) e 20% para teste (10 casos), com estratificação pela coluna `falha`. Todas as falhas aparecem no teste pelo menos uma vez.
+3. **Reprodutibilidade.** A divisão usa semente fixa (`42`) e fica salva em `data/processed/divisao_treino.csv` e `divisao_teste.csv`.
+4. **Uso do teste.** O conjunto de teste é usado apenas na avaliação final. Ajustes de `alpha`, τ e Δ usam somente o treino, por validação cruzada estratificada.
+
+**Limitações.**
+
+- Com 10 casos de teste, cerca de um por falha, o resultado da avaliação pode mudar bastante com outra semente.
+- Os casos únicos estão desbalanceados: `superaquecimento` tem 14 casos e `falha_audio` tem 3.
+- Os 50 casos únicos têm apenas 36 padrões de sintomas diferentes. Alguns padrões iguais aparecem com falhas diferentes, e nenhum modelo consegue distinguir esses casos.
+- 13 dos 140 casos originais têm todos os sintomas iguais a `0`, ou seja, não trazem nenhuma evidência.
+- A remoção pode ser desligada com `remover_duplicatas=False`, mas então a avaliação fica otimista.
+
 ## Métodos
 
 ### Naive Bayes
@@ -113,6 +130,7 @@ Os valores padrão são τ = 0,8, Δ = 0,2 e n_max = 10, e podem ser ajustados n
 | Tratar "não sei" como ausência de evidência.                           | Evita que uma resposta incerta mude o diagnóstico em qualquer direção.                                        |
 | Exigir τ e Δ juntos para parar por confiança.                          | Evita encerrar a entrevista quando duas falhas estão próximas, mesmo que a primeira tenha probabilidade alta. |
 | Limitar o escopo a hardware e rede, sem classe de sistema operacional. | O FACTO não tem rótulo de sistema operacional, e as oito falhas correspondem aos oito rótulos do FACTO.       |
+| Remover casos duplicados antes de dividir treino e teste. | Evita que o teste tenha cópias de casos do treino, o que deixaria a avaliação otimista. |
 
 ## Referências
 
