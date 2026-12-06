@@ -2,7 +2,7 @@
 
 Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóstico. O passo a passo de uso está no [README](../README.md). As falhas, os sintomas e o formato da base estão no [dicionário de dados](dicionario_dados.md). O formato das sessões está em [formato_historico.md](formato_historico.md).
 
-**Situação da base de dados:** a base processada foi construída a partir dos relatos do FACTO e de anotações da equipe. Ela contém 140 casos distribuídos entre as oito classes de falha, com 27 características binárias. A procedência dos casos é mantida separadamente para permitir rastrear a origem dos registros. Os casos sintéticos são identificados na documentação de procedência.
+**Situação da base de dados:** o treino usa a base ampla, com 841 relatos do FACTO (333 reais e 508 sintéticos) e 27 sintomas binários, distribuídos entre as oito falhas. Em 140 relatos os sintomas vêm de anotação manual (`anotacoes_piloto.csv`). Nos demais, vêm de um detector por palavras (`scripts/sintomas_facto.py`). O teste usa 101 relatos reais anotados à mão, que não aparecem no treino. A base anotada de 140 casos (`dataset.csv`) continua no repositório.
 
 ## Escopo
 
@@ -57,7 +57,25 @@ O ciclo de cada rodada é:
 
 ## Divisão dos dados
 
-A divisão usa `data/processed/dataset_treino.csv`, a versão da base em que os campos vazios foram convertidos para `0`. A função `dividir_treino_teste`, em `src/dados.py`, faz a separação.
+A divisão principal usa a base ampla, gerada por `scripts/montar_base.py` (`data/processed/base_ampla.csv` e `base_ampla_meta.csv`).
+
+1. **Teste.** Os 101 relatos reais (survey e forums) cujos sintomas foram anotados à mão. Nenhum relato do teste aparece no treino, o que o código confere pelo identificador do FACTO.
+2. **Treino.** Os outros 740 casos: 232 reais e 508 sintéticos. Em 39 deles os sintomas vêm da anotação manual, e em 701 vêm do detector por palavras.
+3. **Parâmetros.** `alpha`, τ, Δ e n_max são escolhidos por validação cruzada estratificada só no treino. O teste entra apenas na medição final.
+4. **Sintoma não citado.** Vale `0` no treino. Na entrevista simulada, vale **não** por padrão e **não sei** na análise de sensibilidade.
+5. **Duplicatas.** Não são removidas. Os relatos são distintos, e o vazamento é controlado pelo identificador do relato. Padrões de sintomas iguais com a mesma falha no treino e no teste são esperados.
+
+**Limitações da divisão.**
+
+- Com 101 casos de teste (de 9 a 16 por falha), o intervalo de confiança da acurácia é largo.
+- 10 dos 101 relatos de teste não citam nenhum dos 27 sintomas.
+- O treino tem sintomas detectados por palavras, e o teste tem anotação manual. O modelo aprende o padrão do detector e é medido no padrão manual.
+
+### Divisão anterior (40 casos de treino e 10 de teste)
+
+Antes da base ampla, a equipe dividiu os 140 casos anotados. Os arquivos `divisao_treino.csv` e `divisao_teste.csv` continuam no repositório, e `docs/resultados/avaliacao_classificador.txt` usa essa divisão. Com apenas 10 casos de teste, ela fica como registro e não é mais a medição principal.
+
+Essa divisão usa `data/processed/dataset_treino.csv`, a versão da base em que os campos vazios foram convertidos para `0`. A função `dividir_treino_teste`, em `src/dados.py`, faz a separação.
 
 1. **Remoção de duplicatas.** Como 96,3% dos sintomas são desconhecidos e viram `0`, muitos relatos diferentes ficam com o mesmo padrão. Dos 140 casos, apenas 50 são únicos. As linhas repetidas são removidas antes da divisão, para que o teste não tenha cópias de casos do treino.
 2. **Treino e teste.** Os 50 casos são divididos em 80% para treino (40 casos) e 20% para teste (10 casos), com estratificação pela coluna `falha`. Todas as falhas aparecem no teste pelo menos uma vez.
@@ -88,7 +106,7 @@ Se um sintoma nunca aparece nos casos de treino de uma falha, a probabilidade de
 
 P(sintoma = 1 | falha) = (casos da falha com o sintoma + α) / (casos da falha + 2α)
 
-O parâmetro `alpha` do `BernoulliNB` controla esse valor. O exemplo de sessão usa `alpha=1`.
+O parâmetro `alpha` do `BernoulliNB` controla esse valor. Na validação cruzada da base ampla, valores de `alpha` entre 0,1 e 2 ficaram entre 58,0% e 58,8% de acurácia (ver [avaliacao_resultados.md](avaliacao_resultados.md)). O modelo do aplicativo e o simulador de entrevistas usam `alpha=1`.
 
 ### Atualização das probabilidades
 
@@ -118,19 +136,69 @@ Depois de cada resposta, o motor verifica, nesta ordem:
 | Limite de perguntas | O número de respostas chegou a n_max.                                       | As três falhas mais prováveis. |
 | Sem perguntas       | Todos os sintomas já foram perguntados.                                     | As três falhas mais prováveis. |
 
-Os valores padrão são τ = 0,8, Δ = 0,2 e n_max = 10, e podem ser ajustados na interface.
+Os valores padrão são τ = 0,5, Δ = 0,1 e n_max = 20. Eles foram escolhidos por validação cruzada na base ampla (ver Resultados) e podem ser ajustados na interface.
+
+## Resultados
+
+Todos os números abaixo vêm de scripts do repositório. Os relatórios completos, com tabelas por falha e figuras, estão em `docs/`.
+
+### Classificador
+
+Fonte: [avaliacao_resultados.md](avaliacao_resultados.md), gerado por `scripts/avaliar_base_ampla.py`. O teste tem 101 relatos reais anotados à mão.
+
+| Modo | Casos | Acurácia (IC 95%) | Top 3 |
+| --- | ---: | ---: | ---: |
+| Baseline (falha mais frequente) | 101 | 8,9% | |
+| Ficha completa, todos os casos | 101 | 60,4% (50,6% a 69,4%) | 79,2% |
+| Ficha completa, casos que citam algum sintoma | 91 | 64,8% (54,6% a 73,9%) | 83,5% |
+| Modo entrevista (só respostas conhecidas) | 101 | 53,5% (43,8% a 62,9%) | 79,2% |
+
+O F1 macro é 0,62. Os melhores resultados são de `falha_audio` (F1 1,00), `falha_rede` (0,86) e `falha_placa_video` (0,81). Os piores são `falha_ram` (revocação 0,14) e `superaquecimento` (0,25), que o modelo confunde com `falha_armazenamento` e `falha_placa_mae`.
+
+### Entrevista
+
+Fonte: [avaliacao_entrevistas.md](avaliacao_entrevistas.md), gerado por `scripts/simular_entrevistas.py`. O simulador responde uma pergunta por vez com os dados de cada relato de teste.
+
+| Cenário | Acurácia | Top 3 | Média de perguntas |
+| --- | ---: | ---: | ---: |
+| Sem *não sei* adicional | 55,4% | 78,2% | 14,2 |
+| 10% de *não sei* adicional | 48,5% | 74,3% | 14,9 |
+| 30% de *não sei* adicional | 42,6% | 66,3% | 15,6 |
+| Sintoma não citado vira *não sei* | 53,5% | 73,3% | 16,0 |
+
+- **Parâmetros escolhidos:** τ = 0,5, Δ = 0,1 e n_max = 20, por validação cruzada no treino. A regra aceita até 1 ponto percentual a menos que a melhor acurácia e, dentro dessa margem, prefere menos perguntas. A combinação de maior acurácia faz 22 perguntas em média e ganha apenas 0,5 ponto percentual na validação.
+- **Comparação com a ficha completa:** perguntar os 27 sintomas dá 60,4%, e o agente chega a 55,4% com cerca de 14 perguntas.
+
+### Detector de sintomas
+
+Fonte: [precisao_detector.md](precisao_detector.md), gerado por `scripts/medir_detector.py`. Contra a anotação manual de 140 relatos, o detector por palavras tem precisão 0,83 e revocação 0,80. A medição foi feita antes de qualquer ajuste dos padrões.
+
+## Limitações
+
+- **Teste pequeno.** Com 101 casos, a acurácia do classificador tem intervalo de confiança de 50,6% a 69,4%. Diferenças de poucos pontos entre configurações não são conclusivas.
+- **Casos sintéticos.** 508 dos 740 casos de treino são relatos sintéticos do FACTO, que podem não representar bem como as pessoas descrevem os problemas.
+- **Sintomas detectados por palavras.** O detector erra (precisão 0,83 e revocação 0,80), e esses erros entram no treino. O teste usa anotação manual, então treino e teste têm critérios diferentes.
+- **Sintoma não citado vale ausente.** Essa simplificação, já registrada no dicionário, pode enviesar o modelo. Na entrevista simulada, o usuário responde **não** ao que o relato não citou, o que é otimista. A tabela de sensibilidade mostra o outro extremo.
+- **Relatos sem sintomas.** 30,7% dos casos da base ampla e 10 dos 101 casos de teste não citam nenhum dos 27 sintomas. Para esses o modelo só tem as probabilidades iniciais.
+- **Independência do Naive Bayes.** O modelo supõe sintomas independentes dada a falha, o que não vale na prática (por exemplo, lentidão e travamentos).
+- **Uma falha por vez.** O agente não identifica problemas simultâneos.
+- **Falhas parecidas.** `falha_ram` e `superaquecimento` têm revocação baixa porque compartilham sintomas com armazenamento e placa-mãe.
+- **Idioma e usuários.** Os relatos do FACTO estão em inglês. A avaliação não inclui pessoas conversando em português com o agente.
 
 ## Decisões da equipe
 
 | Decisão                                                                | Motivo                                                                                                        |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Usar Naive Bayes em vez de rede bayesiana.                             | [A PREENCHER]                                                                                                 |
+| Usar Naive Bayes em vez de rede bayesiana.                             | Com 27 sintomas binários e poucas centenas de casos, uma rede bayesiana exigiria estimar mais probabilidades condicionais do que os dados permitem. O Naive Bayes estima uma probabilidade por sintoma e falha, recalcula rápido a cada resposta e permite calcular o ganho de informação de forma direta. |
 | Implementar tudo em Python, em uma aplicação única com Streamlit.      | Python é obrigatório na disciplina. Streamlit permite montar a interface sem uma API separada.                |
-| Usar o FACTO como fonte dos relatos.                                   | [A PREENCHER]                                                                                                 |
+| Usar o FACTO como fonte dos relatos.                                   | É um conjunto público de relatos de problemas em computadores, com rótulo de falha e fontes reais (survey e fóruns). Permite treinar sem inventar casos e medir com relatos reais. |
 | Tratar "não sei" como ausência de evidência.                           | Evita que uma resposta incerta mude o diagnóstico em qualquer direção.                                        |
 | Exigir τ e Δ juntos para parar por confiança.                          | Evita encerrar a entrevista quando duas falhas estão próximas, mesmo que a primeira tenha probabilidade alta. |
 | Limitar o escopo a hardware e rede, sem classe de sistema operacional. | O FACTO não tem rótulo de sistema operacional, e as oito falhas correspondem aos oito rótulos do FACTO.       |
 | Remover casos duplicados antes de dividir treino e teste. | Evita que o teste tenha cópias de casos do treino, o que deixaria a avaliação otimista. |
+| Treinar com a base ampla e testar só em casos reais anotados à mão. | A base anotada tem só 140 casos, e testar com relatos sintéticos deixaria a medição otimista. Os 101 relatos reais anotados dão um teste maior e mais confiável que a divisão 40/10, e o treino aproveita os 841 relatos. |
+| Tratar o sintoma não citado como ausente (`0`) no treino. | Os relatos são curtos e citam poucos sintomas, e o `BernoulliNB` só aceita 0 ou 1. A simplificação está registrada no dicionário e discutida nas limitações. |
+| Escolher τ, Δ e n_max por validação cruzada, com τ ≥ 0,5 e tolerância de 1 ponto percentual. | Maximizar só a acurácia leva a quase 22 perguntas por entrevista por um ganho de 0,5 ponto. Com τ ≥ 0,5, o diagnóstico apresentado é mais provável que todas as outras hipóteses somadas. |
 
 ## Referências
 

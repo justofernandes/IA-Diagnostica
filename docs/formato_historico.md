@@ -42,7 +42,7 @@ Se a sessão começar sem sintomas para perguntar, ela já termina com `sem_perg
 
 ## Uso no projeto
 
-Para iniciar uma sessão com os valores padrão, use `Entrevista(modelo, tau=0.8, delta=0.2, n_max=10)`. O método `proxima_pergunta()` devolve o sintoma e mantém a pergunta pendente até a chamada de `responder()`. Depois da resposta, `terminou()` indica se já dá para consultar o diagnóstico em `resultado()`.
+Para iniciar uma sessão com os valores padrão, use `Entrevista(modelo, tau=0.5, delta=0.1, n_max=20)`. O método `proxima_pergunta()` devolve o sintoma e mantém a pergunta pendente até a chamada de `responder()`. Depois da resposta, `terminou()` indica se já dá para consultar o diagnóstico em `resultado()`.
 
 O motor converte os valores do NumPy em tipos do Python para permitir a exportação em JSON. O painel pode usar as probabilidades do histórico diretamente nos gráficos. Para exibir a pergunta, deve buscar o texto em `perguntas.csv` pelo nome do sintoma. Enquanto esse arquivo estiver indisponível, pode mostrar o próprio nome.
 

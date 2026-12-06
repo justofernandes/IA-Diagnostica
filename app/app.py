@@ -8,7 +8,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 from src.modelo import CAMINHO_MODELO_PADRAO, carregar_modelo
-from src.motor import Entrevista
+from src.motor import DELTA_PADRAO, N_MAX_PADRAO, TAU_PADRAO, Entrevista
 from app.painel import mostrar_painel
 
 
@@ -31,9 +31,9 @@ if not caminho.is_file():
 modelo = modelo_em_cache(caminho, caminho.stat().st_mtime_ns)
 with st.sidebar:
     st.header("Nova entrevista")
-    tau = st.slider("Probabilidade mínima (tau)", 0.0, 1.0, 0.8)
-    delta = st.slider("Vantagem sobre a segunda hipótese (delta)", 0.0, 1.0, 0.2)
-    n_max = st.slider("Limite de perguntas (n_max)", 1, max(10, modelo.n_features_in_), 10)
+    tau = st.slider("Probabilidade mínima (tau)", 0.0, 1.0, TAU_PADRAO)
+    delta = st.slider("Vantagem sobre a segunda hipótese (delta)", 0.0, 1.0, DELTA_PADRAO)
+    n_max = st.slider("Limite de perguntas (n_max)", 1, max(N_MAX_PADRAO, modelo.n_features_in_), N_MAX_PADRAO)
     sortear = st.checkbox("Sortear a primeira pergunta (experimental)")
     st.caption("Reinicie para aplicar os valores e limpar as respostas.")
     reiniciar = st.button("Reiniciar")

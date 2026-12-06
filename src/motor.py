@@ -6,6 +6,12 @@ import numpy as np
 from sklearn.naive_bayes import BernoulliNB
 
 
+# Padrões escolhidos na validação cruzada da base ampla (docs/avaliacao_entrevistas.md).
+TAU_PADRAO = 0.5
+DELTA_PADRAO = 0.1
+N_MAX_PADRAO = 20
+
+
 def probabilidades(
     modelo: BernoulliNB, respostas: dict[str, int | None]
 ) -> np.ndarray:
@@ -96,7 +102,8 @@ class Entrevista:
     """Conduz uma sessão de diagnóstico com um modelo já treinado."""
 
     def __init__(
-        self, modelo: BernoulliNB, tau: float = 0.8, delta: float = 0.2, n_max: int = 10,
+        self, modelo: BernoulliNB, tau: float = TAU_PADRAO, delta: float = DELTA_PADRAO,
+        n_max: int = N_MAX_PADRAO,
         *, sortear_primeira: bool = False,
     ) -> None:
         if not 0 <= tau <= 1 or not 0 <= delta <= 1:

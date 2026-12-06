@@ -24,7 +24,8 @@ CENARIOS = (0.0, 0.1, 0.3)
 CONFIGURACOES = tuple(product((0.5, 0.65, 0.8), (0.1, 0.2, 0.3), (5, 10, 15)))
 # Na base ampla o limite vai até 27, o total de sintomas, para mostrar a troca entre acerto e perguntas.
 N_DOBRAS_AMPLA = 3
-CONFIGURACOES_AMPLA = tuple(product((0.35, 0.5, 0.8), (0.1, 0.2), (10, 20, 27)))
+# tau começa em 0,5: o diagnóstico apresentado deve ser mais provável do que todas as outras hipóteses juntas.
+CONFIGURACOES_AMPLA = tuple(product((0.5, 0.65, 0.8), (0.1, 0.2), (10, 20, 27)))
 # Na base ampla, aceita-se até 1 ponto percentual a menos de acurácia em troca de menos perguntas.
 TOLERANCIA_AMPLA = 0.01
 BASES = ("ampla", "oficial")
@@ -283,8 +284,8 @@ def salvar_relatorio(destino, tamanhos, escolhidos, validacao, teste, teste_aber
         "",
         tabela_cenarios(validacao[escolhidos]),
         "",
-        "Um `tau` baixo permite encerrar quando a hipótese líder tem pelo menos essa probabilidade e a vantagem `delta` "
-        "sobre a segunda. O painel mostra a probabilidade de cada hipótese, então a pessoa vê o grau de certeza do diagnóstico.",
+        "A grade não inclui `tau` abaixo de 0,5. Um valor menor deixaria o agente encerrar a entrevista com uma hipótese "
+        "menos provável do que todas as outras juntas, o que não é um diagnóstico confiável para apresentar.",
         "",
         "## Teste final",
         "",
