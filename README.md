@@ -83,6 +83,7 @@ Rode os comandos na pasta raiz do projeto.
 | --- | --- |
 | Treinar o modelo com a base do projeto | `.\.venv\Scripts\python.exe -m src.modelo` |
 | Treinar o modelo com o CSV de exemplo | `.\.venv\Scripts\python.exe -m src.modelo data/processed/dataset_exemplo.csv` |
+| Montar a base ampla a partir do FACTO completo (`data/raw/FACTO.csv`) | `.\.venv\Scripts\python.exe scripts/montar_base.py` |
 | Resumir a base do projeto | `.\.venv\Scripts\python.exe scripts/analisar_dados.py` |
 | Resumir outro CSV | `.\.venv\Scripts\python.exe scripts/analisar_dados.py caminho/para/casos.csv` |
 | Gerar os cinco gráficos da base | `.\.venv\Scripts\python.exe scripts/gerar_graficos.py data/processed/dataset.csv` |
