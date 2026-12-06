@@ -89,8 +89,9 @@ Rode os comandos na pasta raiz do projeto.
 | Avaliar o classificador com os casos reais anotados (gera `docs/avaliacao_resultados.md`) | `.\.venv\Scripts\python.exe -m scripts.avaliar_base_ampla` |
 | Medir o detector de sintomas contra a anotação manual (precisa do `data/raw/FACTO.csv`) | `.\.venv\Scripts\python.exe -m scripts.medir_detector` |
 | Gerar os cinco gráficos da base | `.\.venv\Scripts\python.exe scripts/gerar_graficos.py data/processed/dataset.csv` |
-| Simular entrevistas e gerar o relatório | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py` |
+| Simular entrevistas com a base ampla e gerar o relatório (leva cerca de 3 minutos) | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py` |
 | Simular entrevistas e mostrar o resumo no terminal | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py --sem-relatorio` |
+| Simular entrevistas com a divisão 40/10 antiga, só no terminal | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py --base oficial` |
 | Rodar os testes | `.\.venv\Scripts\python.exe -m pytest` |
 
 Se você criou o ambiente Windows como `.venv312`, substitua `.venv` por `.venv312` nos comandos. No Linux ou macOS, use `.venv/bin/python`.
@@ -106,4 +107,4 @@ Se o Streamlit já estiver aberto, use outro terminal na raiz do projeto para ro
 - `gerar_graficos.py` grava cinco figuras em [`docs/figuras/`](docs/figuras/). Elas mostram casos por falha, frequência, respostas desconhecidas, especificidade e coocorrência de sintomas.
 - `avaliar_base_ampla.py` grava o [relatório da avaliação com casos reais](docs/avaliacao_resultados.md) e a [matriz de confusão](docs/figuras/matriz_confusao_real.png). O teste usa só relatos reais anotados à mão, que não aparecem no treino. Essa é a medição principal do classificador. A avaliação com 10 casos em `docs/resultados/avaliacao_classificador.txt` fica como registro da divisão 40/10.
 - `medir_detector.py` grava a [precisão e a revocação do detector de sintomas](docs/resultados/precisao_detector.csv), com a [leitura dos resultados](docs/precisao_detector.md).
-- `simular_entrevistas.py` grava o [relatório da avaliação](docs/avaliacao_entrevistas.md) e o [gráfico de acurácia por média de perguntas](docs/figuras/curva_entrevistas.png). A opção `--sem-relatorio` mostra as métricas no terminal e preserva os arquivos que já foram gerados.
+- `simular_entrevistas.py` usa a base ampla e o mesmo teste de casos reais da avaliação do classificador. Grava o [relatório da avaliação](docs/avaliacao_entrevistas.md) e o [gráfico de acurácia por média de perguntas](docs/figuras/curva_entrevistas.png). A opção `--sem-relatorio` mostra as métricas no terminal e preserva os arquivos que já foram gerados.

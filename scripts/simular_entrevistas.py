@@ -12,6 +12,7 @@ from sklearn.model_selection import StratifiedKFold
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
+from scripts.avaliar_base_ampla import carregar_base, conferir_sem_vazamento, mascara_teste
 from src.dados import carregar_csv, separar_sintomas_e_falhas
 from src.modelo import treinar_modelo
 from src.motor import Entrevista
@@ -21,6 +22,13 @@ SEMENTE = 42
 N_DOBRAS = 2
 CENARIOS = (0.0, 0.1, 0.3)
 CONFIGURACOES = tuple(product((0.5, 0.65, 0.8), (0.1, 0.2, 0.3), (5, 10, 15)))
+# Na base ampla o limite vai até 27, o total de sintomas, para mostrar a troca entre acerto e perguntas.
+N_DOBRAS_AMPLA = 3
+CONFIGURACOES_AMPLA = tuple(product((0.35, 0.5, 0.8), (0.1, 0.2), (10, 20, 27)))
+# Na base ampla, aceita-se até 1 ponto percentual a menos de acurácia em troca de menos perguntas.
+TOLERANCIA_AMPLA = 0.01
+BASES = ("ampla", "oficial")
+VAZIOS = ("nao", "nao_sei")
 RESPOSTAS = {0: "nao", 1: "sim"}
 MOTIVOS = ("confianca", "limite_perguntas", "sem_perguntas")
 
@@ -55,10 +63,18 @@ def carregar_divisao_oficial(pasta):
     return treino, teste
 
 
-def preparar_validacao(treino):
-    if treino["falha"].value_counts().min() < N_DOBRAS:
-        raise ValueError(f"A validação precisa de pelo menos {N_DOBRAS} casos de treino por falha.")
-    particao = StratifiedKFold(n_splits=N_DOBRAS, shuffle=True, random_state=SEMENTE)
+def carregar_base_ampla(pasta):
+    """Treino e teste da base ampla: teste = casos reais anotados à mão, vazio = desconhecido."""
+    base, _, meta = carregar_base(pasta)
+    teste = mascara_teste(meta)
+    conferir_sem_vazamento(meta, teste)
+    return base[~teste].reset_index(drop=True), base[teste].reset_index(drop=True)
+
+
+def preparar_validacao(treino, n_dobras=N_DOBRAS):
+    if treino["falha"].value_counts().min() < n_dobras:
+        raise ValueError(f"A validação precisa de pelo menos {n_dobras} casos de treino por falha.")
+    particao = StratifiedKFold(n_splits=n_dobras, shuffle=True, random_state=SEMENTE)
     dobras = []
     for indices_ajuste, indices_validacao in particao.split(treino, treino["falha"]):
         modelo = treinar_modelo(treino.iloc[indices_ajuste].fillna(0), caminho_saida=None)
@@ -110,12 +126,31 @@ def media_dos_cenarios(resultados):
     )
 
 
-def escolher_parametros(validacao):
+def ordenar_parametros(validacao):
+    """Da melhor para a pior combinação: acurácia, menos perguntas, top 3 e ordem dos parâmetros."""
     def prioridade(parametros):
         acuracia, perguntas, top3 = media_dos_cenarios(validacao[parametros])
         return -acuracia, perguntas, -top3, parametros
 
-    return min(validacao, key=prioridade)
+    return sorted(validacao, key=prioridade)
+
+
+def escolher_parametros(validacao, tolerancia=0.0):
+    """Escolhe a combinação com menos perguntas entre as que ficam na tolerância da melhor acurácia.
+
+    Com tolerância 0, só empates exatos de acurácia são desempatados por menos perguntas.
+    """
+    ordenadas = ordenar_parametros(validacao)
+    melhor = media_dos_cenarios(validacao[ordenadas[0]])[0]
+    candidatas = [
+        p for p in ordenadas if media_dos_cenarios(validacao[p])[0] >= melhor - tolerancia - 1e-9
+    ]
+
+    def prioridade(parametros):
+        acuracia, perguntas, top3 = media_dos_cenarios(validacao[parametros])
+        return perguntas, -acuracia, -top3, parametros
+
+    return min(candidatas, key=prioridade)
 
 
 def tabela_cenarios(resultados):
@@ -129,14 +164,19 @@ def tabela_cenarios(resultados):
     return "\n".join(linhas)
 
 
-def tabela_parametros(validacao):
+def tabela_parametros(validacao, limite=None, escolhidos=None):
+    combinacoes = ordenar_parametros(validacao)[:limite]
+    if escolhidos is not None and escolhidos not in combinacoes:
+        combinacoes.append(escolhidos)
     linhas = [
-        "| Tau | Delta | Limite | Acurácia média | Top 3 médio | Média de perguntas |",
-        "| ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Tau | Delta | Limite | Acurácia média | Top 3 médio | Média de perguntas | |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
-    for (tau, delta, n_max), resultados in validacao.items():
+    for tau, delta, n_max in combinacoes:
+        resultados = validacao[(tau, delta, n_max)]
         acuracia, perguntas, top3 = media_dos_cenarios(resultados)
-        linhas.append(f"| {tau:g} | {delta:g} | {n_max} | {acuracia:.1%} | {top3:.1%} | {perguntas:.2f} |")
+        marca = "escolhida" if (tau, delta, n_max) == escolhidos else ""
+        linhas.append(f"| {tau:g} | {delta:g} | {n_max} | {acuracia:.1%} | {top3:.1%} | {perguntas:.2f} | {marca} |")
     return "\n".join(linhas)
 
 
@@ -166,7 +206,22 @@ def salvar_curva(validacao, escolhidos, caminho):
     fig.savefig(caminho, dpi=150)
 
 
-def salvar_relatorio(destino, tamanhos, escolhidos, validacao, teste):
+def comparar_com_maior_acuracia(validacao, escolhidos):
+    """Texto que mostra o que a escolha custa em acurácia e economiza em perguntas."""
+    melhor = ordenar_parametros(validacao)[0]
+    if melhor == escolhidos:
+        return "A combinação escolhida também é a de maior acurácia na validação."
+    acuracia_m, perguntas_m, _ = media_dos_cenarios(validacao[melhor])
+    acuracia_e, perguntas_e, _ = media_dos_cenarios(validacao[escolhidos])
+    tau, delta, n_max = melhor
+    return (
+        f"A combinação de maior acurácia (`tau={tau}`, `delta={delta}`, `n_max={n_max}`) tem {acuracia_m:.1%} "
+        f"e faz {perguntas_m:.1f} perguntas em média. A escolhida perde {(acuracia_m - acuracia_e) * 100:.1f} pontos percentuais "
+        f"e economiza {perguntas_m - perguntas_e:.1f} perguntas por entrevista."
+    )
+
+
+def salvar_relatorio(destino, tamanhos, escolhidos, validacao, teste, teste_aberto=None, n_dobras=N_DOBRAS_AMPLA):
     figuras = destino / "figuras"
     figuras.mkdir(parents=True, exist_ok=True)
     salvar_curva(validacao, escolhidos, figuras / "curva_entrevistas.png")
@@ -175,90 +230,158 @@ def salvar_relatorio(destino, tamanhos, escolhidos, validacao, teste):
     linhas = [
         "# Avaliação das entrevistas",
         "",
-        f"Foi usada a divisão oficial do projeto, com {total_treino} casos de treino e {total_teste} de teste. "
-        "A base mistura relatos reais e sintéticos. Cada caso de teste tem um peso considerável na acurácia.",
+        "Gerado por `scripts/simular_entrevistas.py`. Os números mudam se a base ou os padrões de sintomas mudarem.",
         "",
-        "As respostas foram recuperadas de `dataset.csv`, mantendo o primeiro registro quando várias linhas "
-        "geram o mesmo caso binário da divisão. Os campos vazios foram preenchidos com `0` no treino do modelo "
-        "e viraram **Não sei** nas entrevistas. Em cada conjunto, foi sorteada uma ordem fixa "
-        "para as respostas conhecidas. Os cenários ocultaram 0%, 10% ou 30% dessas respostas, arredondando ao inteiro "
-        "mais próximo. Cada combinação recebeu os mesmos casos e máscaras dentro de cada cenário.",
+        f"Foi usada a base ampla, com {total_treino} casos de treino e {total_teste} relatos reais anotados à mão no teste. "
+        "O teste é o mesmo da [avaliação do classificador](avaliacao_resultados.md), e nenhum relato de teste aparece no treino.",
+        "",
+        "## Como as respostas foram simuladas",
+        "",
+        "Cada caso de teste vira um usuário simulado que responde uma pergunta por vez, sem ver as outras. "
+        "Sintoma citado no relato vale **Sim**, sintoma marcado como ausente na anotação vale **Não**, "
+        "e sintoma não citado vale **Não**. Essa última regra segue o treino, que trata o sintoma não citado como ausente, "
+        "e representa um usuário que descreveu o problema e responde \"não\" ao que não mencionou. "
+        "É uma suposição otimista, e a seção de sensibilidade mostra o outro extremo.",
+        "",
+        "Em cada conjunto, foi sorteada uma ordem fixa para as respostas. Os cenários trocaram por **Não sei** "
+        "0%, 10% ou 30% delas, arredondando ao inteiro mais próximo. "
+        "Cada combinação de parâmetros recebeu os mesmos casos e máscaras dentro de cada cenário.",
         "",
         "A acurácia usa a primeira hipótese do ranking final, e o top 3 usa as três primeiras. "
         "As colunas de parada contam quantas entrevistas terminaram por cada motivo.",
         "",
         "## Relação com a avaliação do classificador",
         "",
-        "Na avaliação do classificador (#4), o modo entrevista considera todos os sintomas presentes de uma vez e trata cada `0` do CSV binário como **Não sei**. "
-        "O simulador (#18) usa a mesma divisão de treino e teste e responde uma pergunta por vez com os dados do relato original: `1` significa **Sim**, `0` explícito significa **Não** e campo vazio significa **Não sei**. "
-        "Isso permite medir quantas perguntas o agente faz até encerrar a entrevista, além do acerto do diagnóstico.",
+        "Na avaliação do classificador, a **ficha completa** conhece os 27 sintomas de uma vez. "
+        "O simulador faz uma pergunta por vez e mede também quantas perguntas o agente precisa até encerrar. "
+        "Com limite de 27 perguntas e 0% de *não sei*, o agente pergunta tudo e chega ao mesmo resultado da ficha completa. "
+        "Por isso o limite de perguntas (`n_max`) é o parâmetro que mais pesa: acertar mais custa mais perguntas, "
+        "e `tau` e `delta` decidem se o agente pode parar antes.",
         "",
         "## Validação",
         "",
-        f"A validação cruzada estratificada usou {N_DOBRAS} dobras do treino e semente `{SEMENTE}`. "
-        "Cada caso foi entrevistado uma vez por cenário, com um modelo ajustado na outra dobra.",
+        f"A validação cruzada estratificada usou {n_dobras} dobras do treino e semente `{SEMENTE}`. "
+        "Cada caso foi entrevistado uma vez por cenário, com um modelo ajustado nas outras dobras.",
         "",
         f"Das {len(validacao)} combinações, foi escolhida `tau={tau}`, `delta={delta}` e `n_max={n_max}`. "
-        "A escolha maximiza a acurácia média dos três cenários. Em caso de empate, prioriza menos perguntas, "
-        "depois maior top 3 e, por fim, a ordem dos parâmetros.",
+        "A escolha aceita até 1 ponto percentual a menos que a maior acurácia média dos três cenários e, "
+        "dentro dessa margem, prefere a combinação com menos perguntas. "
+        "Um agente que pergunta quase todos os 27 sintomas não é prático, e a diferença de acerto é pequena.",
+        "",
+        comparar_com_maior_acuracia(validacao, escolhidos),
         "",
         "![Curva de acurácia e média de perguntas por cenário na validação](figuras/curva_entrevistas.png)",
         "",
         "A linha liga as combinações que aumentam a acurácia ao fazer mais perguntas. "
-        "O losango marca a mesma combinação escolhida nos três cenários.",
+        "O losango marca a combinação escolhida.",
         "",
-        tabela_parametros(validacao),
+        "As 12 combinações de maior acurácia, mais a escolhida:",
+        "",
+        tabela_parametros(validacao, limite=12, escolhidos=escolhidos),
         "",
         "### Resultados da combinação escolhida na validação",
         "",
         tabela_cenarios(validacao[escolhidos]),
         "",
+        "Um `tau` baixo permite encerrar quando a hipótese líder tem pelo menos essa probabilidade e a vantagem `delta` "
+        "sobre a segunda. O painel mostra a probabilidade de cada hipótese, então a pessoa vê o grau de certeza do diagnóstico.",
+        "",
         "## Teste final",
         "",
-        "O modelo foi ajustado com todo o treino oficial. O teste foi avaliado com os limites definidos na validação.",
+        "O modelo foi ajustado com todo o treino. O teste foi avaliado com os parâmetros definidos na validação.",
         "",
         tabela_cenarios(teste),
+    ]
+    if teste_aberto is not None:
+        linhas += [
+            "",
+            "## Sensibilidade: sintoma não citado vira Não sei",
+            "",
+            "Aqui o usuário simulado só responde o que o relato citou ou a anotação marcou como ausente, "
+            "e diz **Não sei** ao resto. É um cenário pessimista, porque o relato quase nunca traz respostas negativas. "
+            "Foram usados o mesmo modelo e os mesmos parâmetros escolhidos, sem ajuste para este cenário.",
+            "",
+            tabela_cenarios(teste_aberto),
+        ]
+    linhas += [
         "",
-        "Para reproduzir, execute `python scripts/simular_entrevistas.py` na raiz do projeto. "
+        "Para reproduzir, execute `python -m scripts.simular_entrevistas` na raiz do projeto. "
         "Use `--sem-relatorio` para consultar o resumo no terminal.",
         "",
     ]
     (destino / "avaliacao_entrevistas.md").write_text("\n".join(linhas), encoding="utf-8")
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Simula entrevistas e avalia os limites de parada.")
-    parser.add_argument("--sem-relatorio", action="store_true", help="Mostra o resumo no terminal sem gravar arquivos.")
-    args = parser.parse_args()
+def rodar(base="ampla", vazio=None, pasta=None):
+    """Valida os parâmetros no treino e avalia no teste. Devolve os resultados."""
+    pasta = pasta or RAIZ / "data/processed"
+    vazio = vazio or ("nao" if base == "ampla" else "nao_sei")
+    if base == "ampla":
+        treino, teste = carregar_base_ampla(pasta)
+        n_dobras, configuracoes = N_DOBRAS_AMPLA, CONFIGURACOES_AMPLA
+    else:
+        treino, teste = carregar_divisao_oficial(pasta)
+        n_dobras, configuracoes = N_DOBRAS, CONFIGURACOES
+    treino_usado, teste_usado = (treino.fillna(0), teste.fillna(0)) if vazio == "nao" else (treino, teste)
 
-    treino, teste = carregar_divisao_oficial(RAIZ / "data/processed")
-    dobras = preparar_validacao(treino)
+    dobras = preparar_validacao(treino_usado, n_dobras)
     sessoes_validacao = {
         taxa: [(modelo, cenarios[taxa]) for modelo, cenarios in dobras] for taxa in CENARIOS
     }
-    resultados_validacao = {
+    validacao = {
         parametros: {taxa: avaliar(sessoes, parametros) for taxa, sessoes in sessoes_validacao.items()}
-        for parametros in CONFIGURACOES
+        for parametros in configuracoes
     }
-    escolhidos = escolher_parametros(resultados_validacao)
+    escolhidos = escolher_parametros(validacao, TOLERANCIA_AMPLA if base == "ampla" else 0.0)
     modelo = treinar_modelo(treino.fillna(0), caminho_saida=None)
     resultados_teste = {
-        taxa: avaliar([(modelo, casos)], escolhidos) for taxa, casos in preparar_cenarios(teste).items()
+        taxa: avaliar([(modelo, casos)], escolhidos) for taxa, casos in preparar_cenarios(teste_usado).items()
+    }
+    resultados_abertos = None
+    if base == "ampla" and vazio == "nao":
+        resultados_abertos = {
+            taxa: avaliar([(modelo, casos)], escolhidos) for taxa, casos in preparar_cenarios(teste).items()
+        }
+    return {
+        "tamanhos": (len(treino), len(teste)),
+        "n_dobras": n_dobras,
+        "escolhidos": escolhidos,
+        "validacao": validacao,
+        "teste": resultados_teste,
+        "teste_aberto": resultados_abertos,
     }
 
-    tau, delta, n_max = escolhidos
-    print(f"Treino: {len(treino)} casos (validação em {N_DOBRAS} dobras) | Teste oficial: {len(teste)} casos")
+
+def main():
+    parser = argparse.ArgumentParser(description="Simula entrevistas e avalia os limites de parada.")
+    parser.add_argument("--base", choices=BASES, default="ampla",
+                        help="ampla: base ampla com teste de casos reais (padrão). oficial: divisão 40/10 antiga.")
+    parser.add_argument("--vazio", choices=VAZIOS, default=None,
+                        help="Resposta ao sintoma não citado: nao (padrão na base ampla) ou nao_sei.")
+    parser.add_argument("--sem-relatorio", action="store_true", help="Mostra o resumo no terminal sem gravar arquivos.")
+    args = parser.parse_args()
+
+    r = rodar(args.base, args.vazio)
+    tau, delta, n_max = r["escolhidos"]
+    treino, teste = r["tamanhos"]
+    print(f"Treino: {treino} casos (validação em {r['n_dobras']} dobras) | Teste: {teste} casos")
     print(f"Parâmetros escolhidos na validação: tau={tau}, delta={delta}, n_max={n_max}")
     print("\nValidação com os parâmetros escolhidos")
-    print(tabela_cenarios(resultados_validacao[escolhidos]))
+    print(tabela_cenarios(r["validacao"][r["escolhidos"]]))
     print("\nTeste final")
-    print(tabela_cenarios(resultados_teste))
+    print(tabela_cenarios(r["teste"]))
+    if r["teste_aberto"] is not None:
+        print("\nSensibilidade: sintoma não citado vira Não sei")
+        print(tabela_cenarios(r["teste_aberto"]))
     if not args.sem_relatorio:
-        salvar_relatorio(
-            RAIZ / "docs", (len(treino), len(teste)),
-            escolhidos, resultados_validacao, resultados_teste,
-        )
-        print("\nRelatório salvo em docs/avaliacao_entrevistas.md.")
+        if args.base != "ampla":
+            print("\nO relatório só é gravado para a base ampla.")
+        else:
+            salvar_relatorio(
+                RAIZ / "docs", r["tamanhos"], r["escolhidos"], r["validacao"],
+                r["teste"], r["teste_aberto"], r["n_dobras"],
+            )
+            print("\nRelatório salvo em docs/avaliacao_entrevistas.md.")
 
 
 if __name__ == "__main__":
