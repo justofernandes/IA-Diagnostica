@@ -29,6 +29,23 @@ Para gerar a base de treinamento (`data/processed/dataset_treino.csv`), os campo
 
 A procedência de cada caso é registrada separadamente em `data/raw/procedencia.csv`, incluindo a origem do relato e a identificação de casos sintéticos. Os identificadores não são utilizados como características do modelo.
 
+### Base ampla (FACTO completo)
+
+A base de `dataset.csv` tem 140 casos, o que é pouco para estimar 27 frequências de sintoma por falha. O script `scripts/montar_base.py` gera uma base maior, com os relatos úteis do FACTO (841, depois de retirar os 12 descartes por ruído de rótulo):
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `data/processed/base_ampla.csv` | `falha` e os 27 sintomas, com vazio para desconhecido. |
+| `data/processed/base_ampla_treino.csv` | Mesma tabela com vazio convertido para `0`, o formato do treino. |
+| `data/processed/base_ampla_meta.csv` | Uma linha por caso, na mesma ordem: `id_caso`, `id_origem`, `fonte_facto`, `tipo` e `origem_sintomas`. |
+
+Os sintomas vêm de duas origens, registradas em `origem_sintomas`:
+
+- **manual:** os 140 relatos de `anotacoes_piloto.csv`, com `presentes` = 1 e `ausentes` = 0.
+- **automatico:** os demais relatos, pelos padrões de `scripts/sintomas_facto.py`. O sintoma citado vale 1 e o não citado fica desconhecido, porque não citar não confirma ausência. A busca por palavras tem falsos positivos e falsos negativos, e a anotação manual é a referência de qualidade.
+
+Nenhum desses arquivos contém o texto dos relatos, só os identificadores (`id_origem`) do FACTO. A coluna `tipo` separa casos reais (`survey`, `forums`) de sintéticos do FACTO e de casos escritos pela equipe, para a avaliação usar só casos reais.
+
 ## Falhas do projeto
 
 São oito falhas, todas de hardware ou rede (escopo decidido pelo grupo; ver [análise piloto](analise_piloto_facto.md)). O nome é o valor da coluna `falha` e usa `snake_case`, sem acentos. `falha_ram`, `falha_rede` e `superaquecimento` já apareciam no CSV de exemplo e foram mantidas.
