@@ -2,14 +2,14 @@
 
 Projeto da disciplina de Introdução à Inteligência Artificial (IMD3001). O agente investiga falhas de hardware e rede em computadores por meio de uma entrevista. Ele faz uma pergunta por vez, atualiza as probabilidades das falhas candidatas e usa as respostas para decidir o que perguntar em seguida.
 
-O projeto usará Python, `BernoulliNB` do scikit-learn para treinar o modelo e Streamlit para a entrevista. O motor de diagnóstico será compartilhado pela interface e pelos scripts de avaliação. O repositório já contém a estrutura inicial, o dicionário de dados e um CSV fictício para demonstrar o formato.
+O projeto usa Python, `BernoulliNB` do scikit-learn para treinar o modelo e Streamlit para a entrevista. O motor de diagnóstico é compartilhado pela interface e pelos scripts de avaliação. O repositório contém o motor, a base de dados, o aplicativo, os scripts de avaliação e a documentação. O [relatório](docs/relatorio.md) descreve o escopo, os métodos, os resultados e as limitações.
 
 ## Como a entrevista funciona
 
 1. O motor começa com as probabilidades iniciais das falhas que o modelo conhece.
 2. Entre as perguntas disponíveis, escolhe a de maior ganho de informação esperado, ou seja, a que tende a reduzir mais a incerteza sobre a falha.
 3. O usuário responde **Sim**, **Não** ou **Não sei**. As duas primeiras respostas indicam presença ou ausência do sintoma. A terceira fica registrada no histórico e o sintoma é omitido do cálculo.
-4. O motor apresenta a hipótese líder quando ela atinge o limiar de confiança e abre a margem mínima sobre a segunda hipótese. Se atingir o limite de perguntas antes disso, mostra até três hipóteses, em ordem de probabilidade. O limiar, a margem e o limite serão configuráveis.
+4. O motor apresenta a hipótese líder quando ela atinge o limiar de confiança e abre a margem mínima sobre a segunda hipótese. Se atingir o limite de perguntas antes disso, mostra até três hipóteses, em ordem de probabilidade. O limiar (τ), a margem (Δ) e o limite de perguntas (n_max) são configuráveis na interface. Os valores padrão são τ = 0,5, Δ = 0,1 e n_max = 20, escolhidos por validação cruzada (ver o [relatório de entrevistas](docs/avaliacao_entrevistas.md)).
 
 ### Painel de trajetória
 
@@ -19,18 +19,18 @@ O painel **Como o agente chegou a esse resultado?** lê esse histórico da sess�
 
 ## Dados e treinamento
 
-O [FACTO Dataset](https://github.com/malu-maia/FACTO) é uma fonte candidata de relatos sobre falhas em PCs. A equipe fará uma amostra piloto para verificar quais rótulos se encaixam no escopo e quantas perguntas podem ser respondidas a partir dos relatos. A cobertura da amostra orientará a escolha entre adaptar os casos disponíveis, complementar a base ou usar os relatos como referência para definir sintomas.
+O [FACTO Dataset](https://github.com/malu-maia/FACTO) é a fonte dos relatos sobre falhas em PCs. O projeto usa as oito falhas de hardware e rede do FACTO e 27 sintomas binários. O arquivo completo (`data/raw/FACTO.csv`) fica só no computador de cada pessoa e não é versionado.
 
-- `data/raw/` reúne os dados de origem e a preparação intermediária, com o registro da procedência dos casos.
-- `data/processed/` reúne a base em CSV, com uma linha por caso, a coluna-alvo `falha` e uma coluna por sintoma. Para o primeiro treino, as colunas de sintomas usadas pelo modelo terão valores `0` ou `1`, conforme os critérios de preparação registrados pela equipe.
+- `data/raw/` reúne a amostra piloto, as anotações manuais e a procedência dos casos.
+- `data/processed/` reúne as bases em CSV, com uma linha por caso, a coluna `falha` e uma coluna por sintoma. A **base ampla** (`base_ampla_treino.csv`, 841 casos) é a usada no treino e nas avaliações. O `dataset.csv` guarda os 140 casos anotados à mão.
 
-O [dicionário de dados](docs/dicionario_dados.md) define o formato e o tratamento de sintomas desconhecidos. O [CSV de exemplo](data/processed/dataset_exemplo.csv) serve para testar a leitura e demonstrar o primeiro treino. A medição de desempenho será feita com a base preparada para o projeto.
+O [dicionário de dados](docs/dicionario_dados.md) define o formato e o tratamento de sintomas desconhecidos. O [CSV de exemplo](data/processed/dataset_exemplo.csv) serve para testar a leitura e demonstrar o formato.
 
 ## Gráficos e avaliação
 
 Os [comandos de execução](#executar) geram os gráficos da base e da avaliação das entrevistas. O painel do Streamlit mostra o histórico da sessão em andamento, e o simulador usa o mesmo motor para avaliar casos rotulados.
 
-| Análise | Dados usados | Saídas previstas |
+| Análise | Dados usados | Saídas |
 | --- | --- | --- |
 | **Análise da base** | CSV de casos e sintomas | Barras de casos por falha, frequência de sintomas por classe, percentual de desconhecidos, gráfico de especificidade (`log₂`) e mapa de calor dos sintomas que aparecem juntos. |
 | **Avaliação do classificador** | Casos rotulados de teste, com os sintomas usados pelo modelo | Matriz de confusão, precisão, revocação e F1 por falha. Comparação com um `DummyClassifier` que prevê a classe mais frequente do treino. |
@@ -40,6 +40,18 @@ Os [comandos de execução](#executar) geram os gráficos da base e da avaliaç�
 Na frequência e na especificidade, as proporções são calculadas entre os casos com resposta conhecida para o sintoma. A figura ou tabela de apoio informa quantos casos puderam ser avaliados. Para escolher parâmetros do modelo e da entrevista, a equipe usa treino e validação e reserva o conjunto de teste para a medição final.
 
 Na apresentação, o grupo pode demonstrar uma entrevista e abrir o painel para explicar as decisões do agente. A matriz de confusão e a curva de acurácia × número de perguntas dão suporte à discussão de resultados e limitações.
+
+## Resultados em resumo
+
+Medidos em 101 relatos reais anotados à mão, que não aparecem no treino (detalhes no [relatório](docs/relatorio.md)):
+
+| Medida | Resultado |
+| --- | ---: |
+| Baseline (sempre a falha mais frequente) | 8,9% |
+| Classificador com os 27 sintomas conhecidos | 60,4% de acerto, 79,2% no top 3 |
+| Entrevista com os parâmetros padrão | 55,4% de acerto, 78,2% no top 3, 14,2 perguntas em média |
+
+Com 101 casos, o intervalo de confiança do classificador vai de 50,6% a 69,4%.
 
 ## Organização da equipe
 
@@ -54,12 +66,12 @@ Para começar em paralelo, a equipe combina duas coisas logo no início: **as co
 
 ## Estrutura do repositório
 
-| Pasta | Responsabilidade prevista |
+| Pasta | Responsabilidade |
 | --- | --- |
 | `data/raw/` e `data/processed/` | Dados de origem e tabelas preparadas. |
 | `src/` | Leitura do CSV, treinamento e motor da entrevista. |
 | `app/` | Interface Streamlit e painel da sessão. |
-| `scripts/` | Pasta prevista para gerar gráficos, avaliar o classificador e simular entrevistas. |
+| `scripts/` | Montagem da base, gráficos, avaliação do classificador, simulação de entrevistas e medição do detector de sintomas. |
 | `docs/` | Dicionário, documentação acadêmica e figuras exportadas. |
 | `models/` | Artefatos gerados pelo treinamento. |
 | `tests/` | Testes automatizados. |
@@ -96,7 +108,7 @@ Rode os comandos na pasta raiz do projeto.
 
 Se você criou o ambiente Windows como `.venv312`, substitua `.venv` por `.venv312` nos comandos. No Linux ou macOS, use `.venv/bin/python`.
 
-Por padrão, o treino usa `data/processed/dataset_treino.csv`. Para usar outro CSV com sintomas preenchidos em 0 ou 1, passe o caminho depois de `-m src.modelo`. Cada treino atualiza `models/modelo_diagnostico.joblib`, que o Streamlit carrega para a entrevista.
+Por padrão, o treino usa `data/processed/base_ampla_treino.csv`, que inclui os 101 relatos do teste. Assim o aplicativo aprende com todos os dados, e os números de avaliação vêm de modelos treinados sem esses relatos (`scripts/avaliar_base_ampla.py`). Para usar outro CSV com sintomas preenchidos em 0 ou 1, passe o caminho depois de `-m src.modelo`. Cada treino atualiza `models/modelo_diagnostico.joblib`, que o Streamlit carrega para a entrevista.
 
 Para abrir a entrevista, treine o modelo uma vez com o comando da tabela. Com o ambiente virtual ativo, rode `streamlit run app/app.py`. No Windows, também é possível iniciar sem ativar o ambiente com `.\.venv\Scripts\python.exe -m streamlit run app/app.py`.
 

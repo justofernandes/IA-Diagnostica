@@ -15,7 +15,7 @@ from src.dados import (
 from src.motor import calcular_ranking
 
 CAMINHO_MODELO_PADRAO = Path("models/modelo_diagnostico.joblib")
-CSV_TREINO_PADRAO = Path("data/processed/dataset_treino.csv")
+CSV_TREINO_PADRAO = Path("data/processed/base_ampla_treino.csv")
 
 
 def treinar_modelo(

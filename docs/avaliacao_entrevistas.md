@@ -20,9 +20,9 @@ Na avaliação do classificador, a **ficha completa** conhece os 27 sintomas de 
 
 A validação cruzada estratificada usou 3 dobras do treino e semente `42`. Cada caso foi entrevistado uma vez por cenário, com um modelo ajustado nas outras dobras.
 
-Das 18 combinações, foi escolhida `tau=0.35`, `delta=0.1` e `n_max=20`. A escolha aceita até 1 ponto percentual a menos que a maior acurácia média dos três cenários e, dentro dessa margem, prefere a combinação com menos perguntas. Um agente que pergunta quase todos os 27 sintomas não é prático, e a diferença de acerto é pequena.
+Das 18 combinações, foi escolhida `tau=0.5`, `delta=0.1` e `n_max=20`. A escolha aceita até 1 ponto percentual a menos que a maior acurácia média dos três cenários e, dentro dessa margem, prefere a combinação com menos perguntas. Um agente que pergunta quase todos os 27 sintomas não é prático, e a diferença de acerto é pequena.
 
-A combinação de maior acurácia (`tau=0.8`, `delta=0.1`, `n_max=27`) tem 54.5% e faz 22.0 perguntas em média. A escolhida perde 1.0 pontos percentuais e economiza 10.3 perguntas por entrevista.
+A combinação de maior acurácia (`tau=0.8`, `delta=0.1`, `n_max=27`) tem 54.5% e faz 22.0 perguntas em média. A escolhida perde 0.5 pontos percentuais e economiza 9.0 perguntas por entrevista.
 
 ![Curva de acurácia e média de perguntas por cenário na validação](figuras/curva_entrevistas.png)
 
@@ -36,24 +36,24 @@ As 12 combinações de maior acurácia, mais a escolhida:
 | 0.8 | 0.2 | 27 | 54.5% | 74.0% | 22.03 |  |
 | 0.5 | 0.1 | 27 | 54.3% | 73.6% | 16.81 |  |
 | 0.5 | 0.2 | 27 | 54.3% | 73.6% | 16.81 |  |
+| 0.65 | 0.1 | 27 | 54.3% | 73.6% | 18.85 |  |
+| 0.65 | 0.2 | 27 | 54.3% | 73.6% | 18.85 |  |
 | 0.8 | 0.1 | 20 | 54.1% | 74.1% | 16.60 |  |
 | 0.8 | 0.2 | 20 | 54.1% | 74.1% | 16.60 |  |
-| 0.5 | 0.1 | 20 | 54.0% | 73.6% | 13.04 |  |
+| 0.5 | 0.1 | 20 | 54.0% | 73.6% | 13.04 | escolhida |
 | 0.5 | 0.2 | 20 | 54.0% | 73.6% | 13.04 |  |
-| 0.35 | 0.2 | 27 | 53.9% | 73.4% | 15.06 |  |
-| 0.35 | 0.1 | 27 | 53.8% | 73.4% | 14.66 |  |
-| 0.35 | 0.2 | 20 | 53.6% | 73.2% | 11.98 |  |
-| 0.35 | 0.1 | 20 | 53.5% | 73.2% | 11.74 | escolhida |
+| 0.65 | 0.1 | 20 | 54.0% | 73.6% | 14.24 |  |
+| 0.65 | 0.2 | 20 | 54.0% | 73.6% | 14.24 |  |
 
 ### Resultados da combinação escolhida na validação
 
 | Não sei adicional | Acurácia | Top 3 | Média de perguntas | Confiança | Limite | Sem perguntas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0% | 57.4% | 75.4% | 11.46 | 450 | 290 | 0 |
-| 10% | 54.3% | 73.0% | 11.41 | 444 | 296 | 0 |
-| 30% | 48.8% | 71.4% | 12.35 | 395 | 345 | 0 |
+| 0% | 57.4% | 75.4% | 11.96 | 396 | 344 | 0 |
+| 10% | 54.9% | 73.5% | 12.64 | 361 | 379 | 0 |
+| 30% | 49.6% | 71.9% | 14.53 | 262 | 478 | 0 |
 
-Um `tau` baixo permite encerrar quando a hipótese líder tem pelo menos essa probabilidade e a vantagem `delta` sobre a segunda. O painel mostra a probabilidade de cada hipótese, então a pessoa vê o grau de certeza do diagnóstico.
+A grade não inclui `tau` abaixo de 0,5. Um valor menor deixaria o agente encerrar a entrevista com uma hipótese menos provável do que todas as outras juntas, o que não é um diagnóstico confiável para apresentar.
 
 ## Teste final
 
@@ -61,9 +61,9 @@ O modelo foi ajustado com todo o treino. O teste foi avaliado com os parâmetros
 
 | Não sei adicional | Acurácia | Top 3 | Média de perguntas | Confiança | Limite | Sem perguntas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0% | 55.4% | 78.2% | 12.80 | 74 | 27 | 0 |
-| 10% | 45.5% | 71.3% | 12.98 | 61 | 40 | 0 |
-| 30% | 42.6% | 64.4% | 13.28 | 60 | 41 | 0 |
+| 0% | 55.4% | 78.2% | 14.15 | 50 | 51 | 0 |
+| 10% | 48.5% | 74.3% | 14.92 | 42 | 59 | 0 |
+| 30% | 42.6% | 66.3% | 15.61 | 36 | 65 | 0 |
 
 ## Sensibilidade: sintoma não citado vira Não sei
 
@@ -71,8 +71,8 @@ Aqui o usuário simulado só responde o que o relato citou ou a anotação marco
 
 | Não sei adicional | Acurácia | Top 3 | Média de perguntas | Confiança | Limite | Sem perguntas |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0% | 53.5% | 73.3% | 14.13 | 51 | 50 | 0 |
-| 10% | 47.5% | 67.3% | 14.71 | 45 | 56 | 0 |
-| 30% | 39.6% | 62.4% | 16.08 | 34 | 67 | 0 |
+| 0% | 53.5% | 73.3% | 15.96 | 32 | 69 | 0 |
+| 10% | 47.5% | 67.3% | 16.19 | 30 | 71 | 0 |
+| 30% | 39.6% | 62.4% | 17.06 | 24 | 77 | 0 |
 
 Para reproduzir, execute `python -m scripts.simular_entrevistas` na raiz do projeto. Use `--sem-relatorio` para consultar o resumo no terminal.

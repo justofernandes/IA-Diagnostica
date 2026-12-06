@@ -25,7 +25,7 @@ Por exemplo, se o relato diz apenas que o computador desliga durante jogos, `des
 
 Na base principal (`data/processed/dataset.csv`), os campos vazios representam sintomas desconhecidos ou não mencionados no relato. Esses valores são preservados para não confundir falta de informação com ausência do sintoma.
 
-Para gerar a base de treinamento (`data/processed/dataset_treino.csv`), os campos vazios são convertidos para `0`, conforme a implementação atual do script de preparação. Assim, durante o treinamento, informações desconhecidas são tratadas como sintomas ausentes. Essa é uma simplificação da preparação dos dados e pode introduzir viés no modelo.
+Para gerar as bases de treinamento (`data/processed/dataset_treino.csv` e `base_ampla_treino.csv`), os campos vazios são convertidos para `0`, conforme a implementação atual do script de preparação. Assim, durante o treinamento, informações desconhecidas são tratadas como sintomas ausentes. Essa é uma simplificação da preparação dos dados e pode introduzir viés no modelo.
 
 A procedência de cada caso é registrada separadamente em `data/raw/procedencia.csv`, incluindo a origem do relato e a identificação de casos sintéticos. Os identificadores não são utilizados como características do modelo.
 
