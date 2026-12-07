@@ -11,11 +11,21 @@ O projeto usa Python, `BernoulliNB` do scikit-learn para treinar o modelo e Stre
 3. O usuário responde **Sim**, **Não** ou **Não sei**. As duas primeiras respostas indicam presença ou ausência do sintoma. A terceira fica registrada no histórico e o sintoma é omitido do cálculo.
 4. O motor apresenta a hipótese líder quando ela atinge o limiar de confiança e abre a margem mínima sobre a segunda hipótese. Se atingir o limite de perguntas antes disso, mostra até três hipóteses, em ordem de probabilidade. O limiar (τ), a margem (Δ) e o limite de perguntas (n_max) são configuráveis na interface. Os valores padrão são τ = 0,5, Δ = 0,1 e n_max = 20, escolhidos por validação cruzada (ver o [relatório de entrevistas](docs/avaliacao_entrevistas.md)).
 
+### Interface
+
+O aplicativo tem três telas:
+
+1. **Boas-vindas.** Explica em três passos como a entrevista funciona e quais problemas o agente sabe investigar.
+2. **Entrevista.** Mostra uma pergunta por vez, com as respostas **Sim**, **Não** e **Não sei**, uma barra de progresso, as três hipóteses mais prováveis e as respostas já dadas.
+3. **Resultado.** Destaca a **possível causa** com o percentual de confiança e uma explicação em linguagem simples, mostra as respostas que sustentam a hipótese e as outras possibilidades. Abaixo, o **caminho percorrido** aparece como um grafo horizontal: cada caixa é uma pergunta com a sua resposta, e a borda amarela marca a resposta que mudou a hipótese líder. Se a entrevista terminar sem uma hipótese clara, o resultado avisa e mostra as hipóteses mais prováveis.
+
+O agente aponta a causa provável e não o reparo, então a tela de resultado explica o que é a falha, sem instruções de conserto. Os ajustes de τ, Δ e do limite de perguntas ficam no menu lateral. Os textos estão em `app/conteudo.py`, o tema (paleta turquesa, azul-petróleo, azul-ardósia e âmbar) em `app/tema.py` e `.streamlit/config.toml`, e o grafo em `app/grafo.py`.
+
 ### Painel de trajetória
 
 Em cada rodada, o motor registra a pergunta escolhida, os ganhos de informação esperados das perguntas candidatas, a resposta e as probabilidades das falhas antes e depois da resposta. Ao encerrar a entrevista, também registra o motivo da parada.
 
-O painel **Como o agente chegou a esse resultado?** lê esse histórico da sessão no Streamlit. Ele mostra quais perguntas teriam ajudado a reduzir a incerteza, como cada resposta mudou as hipóteses e qual regra encerrou o atendimento. Os scripts de avaliação também usam esse histórico para contar perguntas e analisar as decisões do agente em simulações.
+O painel **Detalhes técnicos da entrevista**, na tela de resultado, lê esse histórico da sessão no Streamlit. Ele mostra quais perguntas teriam ajudado a reduzir a incerteza, como cada resposta mudou as hipóteses e qual regra encerrou o atendimento. Os scripts de avaliação também usam esse histórico para contar perguntas e analisar as decisões do agente em simulações.
 
 ## Dados e treinamento
 
@@ -70,7 +80,7 @@ Para começar em paralelo, a equipe combina duas coisas logo no início: **as co
 | --- | --- |
 | `data/raw/` e `data/processed/` | Dados de origem e tabelas preparadas. |
 | `src/` | Leitura do CSV, treinamento e motor da entrevista. |
-| `app/` | Interface Streamlit e painel da sessão. |
+| `app/` | Interface Streamlit: telas (`app.py`), textos (`conteudo.py`), tema (`tema.py`), blocos de HTML (`componentes.py`), grafo do caminho (`grafo.py`) e painel técnico (`painel.py`). |
 | `scripts/` | Montagem da base, gráficos, avaliação do classificador, simulação de entrevistas e medição do detector de sintomas. |
 | `docs/` | Dicionário, documentação acadêmica e figuras exportadas. |
 | `models/` | Artefatos gerados pelo treinamento. |

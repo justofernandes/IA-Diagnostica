@@ -1,0 +1,11 @@
+# Tema do aplicativo. Paleta: #2ba5b2 (turquesa), #023e55 (azul-petróleo), #3b4e73 (azul-ardósia), #f7af02 (âmbar).
+[theme]
+base = "light"
+primaryColor = "#2ba5b2"
+backgroundColor = "#f3f9fa"
+secondaryBackgroundColor = "#e3f1f3"
+textColor = "#023e55"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
