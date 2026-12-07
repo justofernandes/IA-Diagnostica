@@ -9,6 +9,7 @@
 
 - João Vitor G. Alberello (20250028983)
 - Justo Fernandes de Oliveira Neto (20240028498)
+- Kauã das Chagas Rodrigues (20240018544)
 - Kauã Vinícius Ramos Campos (20250029793)
 
 ## Descrição do projeto
