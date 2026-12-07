@@ -1,3 +1,5 @@
+Avaliação histórica da divisão 40/10. Para os resultados da base ampla, consulte docs/avaliacao_resultados.md.
+
 Casos: 40 de treino e 10 de teste
 
 Acurácia no treino: 30.00%

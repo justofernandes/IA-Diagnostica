@@ -97,6 +97,7 @@ def avaliar(alpha: float = 1.0) -> dict:
 
     PASTA_RESULTADOS.mkdir(parents=True, exist_ok=True)
     texto = (
+        "Avaliação histórica da divisão 40/10. Para os resultados da base ampla, consulte docs/avaliacao_resultados.md.\n\n"
         f"Casos: {len(treino)} de treino e {len(teste)} de teste\n\n"
         f"Acurácia no treino: {resumo['acuracia_treino']:.2%}\n"
         f"Acurácia no teste:  {resumo['acuracia_teste']:.2%}\n"
