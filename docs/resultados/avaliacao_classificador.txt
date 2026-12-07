@@ -1,3 +1,4 @@
+
 Avaliação histórica da divisão 40/10. Para os resultados da base ampla, consulte docs/avaliacao_resultados.md.
 
 Casos: 40 de treino e 10 de teste
@@ -46,5 +47,5 @@ falha_armazenamento      0.000     0.000     0.000         1
 3          falha_audio  superaquecimento
 4  falha_armazenamento  superaquecimento
 6           falha_rede  superaquecimento
-7            falha_ram  superaquecimento
+7           falha_ram  superaquecimento
 9      falha_placa_mae  superaquecimento

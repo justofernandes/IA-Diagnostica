@@ -9,12 +9,12 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 from app import componentes as ui
-from app.conteudo import AVISO, DESCRICOES, MOTIVOS_PARADA, nome_falha
+from app.conteudo import AVISO, DESCRICOES, DESCRICOES_ESTRATEGIAS, MOTIVOS_PARADA, ROTULOS_ESTRATEGIAS, nome_falha
 from app.grafo import ALTURA_IFRAME, html_grafo
 from app.painel import mostrar_painel
 from app.tema import CSS
 from src.modelo import CAMINHO_MODELO_PADRAO, carregar_modelo
-from src.motor import DELTA_PADRAO, N_MAX_PADRAO, TAU_PADRAO, Entrevista
+from src.motor import DELTA_PADRAO, ESTRATEGIAS, N_MAX_PADRAO, TAU_PADRAO, Entrevista
 
 
 @st.cache_resource
@@ -50,6 +50,7 @@ def iniciar():
     st.session_state.entrevista = Entrevista(
         modelo, st.session_state.tau, st.session_state.delta, st.session_state.n_max,
         sortear_primeira=st.session_state.sortear,
+        estrategia=st.session_state.estrategia,
     )
 
 
@@ -70,7 +71,13 @@ with st.sidebar:
               help="A hipótese líder também precisa estar tantos pontos à frente da segunda.")
     st.slider("Limite de perguntas (n_max)", 1, max(N_MAX_PADRAO, modelo.n_features_in_), N_MAX_PADRAO, key="n_max",
               help="A entrevista termina ao chegar a esse número de perguntas.")
-    st.checkbox("Sortear a primeira pergunta (experimental)", key="sortear")
+    st.selectbox(
+        "Estratégia de perguntas", ESTRATEGIAS, key="estrategia", format_func=ROTULOS_ESTRATEGIAS.get,
+        help="Troque o algoritmo que escolhe a próxima pergunta para comparar o agente com as linhas de base.",
+    )
+    st.caption(DESCRICOES_ESTRATEGIAS[st.session_state.estrategia])
+    st.checkbox("Sortear a primeira pergunta (experimental)", key="sortear",
+                disabled=st.session_state.estrategia != "ganho")
     st.button("Nova entrevista", key="btn_reiniciar", on_click=reiniciar)
 
 entrevista = st.session_state.get("entrevista")

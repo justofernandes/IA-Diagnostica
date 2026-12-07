@@ -6,6 +6,7 @@ falha mais frequente no treino. Salva o relatório e a matriz de confusão.
 
 Uso: python -m scripts.avaliar_classificador
 """
+
 from pathlib import Path
 
 import matplotlib
@@ -84,7 +85,9 @@ def avaliar(alpha: float = 1.0) -> dict:
     ConfusionMatrixDisplay.from_predictions(
         y_teste, previsto, labels=classes, cmap="Blues", ax=ax, colorbar=False
     )
-    ax.set(title="Matriz de confusão (teste)", xlabel="Falha prevista", ylabel="Falha real")
+    ax.set(
+        title="Matriz de confusão (teste)", xlabel="Falha prevista", ylabel="Falha real"
+    )
     plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
     fig.tight_layout()
     fig.savefig(PASTA_FIGURAS / "matriz_confusao.png", dpi=150)
@@ -108,7 +111,9 @@ def avaliar(alpha: float = 1.0) -> dict:
         f"== DummyClassifier (mais frequente) ==\n{relatorio_baseline}\n"
         f"== Erros no teste ==\n{erros.to_string() if len(erros) else 'Nenhum'}\n"
     )
-    (PASTA_RESULTADOS / "avaliacao_classificador.txt").write_text(texto, encoding="utf-8")
+    (PASTA_RESULTADOS / "avaliacao_classificador.txt").write_text(
+        texto, encoding="utf-8"
+    )
     print(texto)
     return resumo
 

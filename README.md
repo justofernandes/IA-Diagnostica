@@ -1,4 +1,17 @@
+
 # Agente de diagnóstico de computadores
+
+**Disciplina:** Introdução à Inteligência Artificial (IMD3001)  
+**Semestre:** 2026.2  
+**Professor:** André Fonseca
+
+## Integrantes do grupo
+
+- João Vitor G. Alberello (20250028983)
+- Justo Fernandes de Oliveira Neto (20240028498)
+- Kauã Vinícius Ramos Campos (20250029793)
+
+## Descrição do projeto
 
 Projeto da disciplina de Introdução à Inteligência Artificial (IMD3001). O agente investiga falhas de hardware e rede em computadores por meio de uma entrevista. Ele faz uma pergunta por vez, atualiza as probabilidades das falhas candidatas e usa as respostas para decidir o que perguntar em seguida.
 
@@ -19,7 +32,19 @@ O aplicativo tem três telas:
 2. **Entrevista.** Mostra uma pergunta por vez, com as respostas **Sim**, **Não** e **Não sei**, uma barra de progresso, as três hipóteses mais prováveis e as respostas já dadas.
 3. **Resultado.** Destaca a **possível causa** com o percentual de confiança e uma explicação em linguagem simples, mostra as respostas que sustentam a hipótese e as outras possibilidades. Abaixo, o **caminho percorrido** aparece como um grafo horizontal: cada caixa é uma pergunta com a sua resposta, e a borda amarela marca a resposta que mudou a hipótese líder. Se a entrevista terminar sem uma hipótese clara, o resultado avisa e mostra as hipóteses mais prováveis.
 
-O agente aponta a causa provável e não o reparo, então a tela de resultado explica o que é a falha, sem instruções de conserto. Os ajustes de τ, Δ e do limite de perguntas ficam no menu lateral. Os textos estão em `app/conteudo.py`, o tema (paleta turquesa, azul-petróleo, azul-ardósia e âmbar) em `app/tema.py` e `.streamlit/config.toml`, e o grafo em `app/grafo.py`.
+O agente aponta a causa provável e não o reparo, então a tela de resultado explica o que é a falha, sem instruções de conserto. Os ajustes de τ, Δ, do limite de perguntas e da **estratégia de perguntas** ficam no menu lateral. Os textos estão em `app/conteudo.py`, o tema (paleta turquesa, azul-petróleo, azul-ardósia e âmbar) em `app/tema.py` e `.streamlit/config.toml`, e o grafo em `app/grafo.py`.
+
+### Estratégias de pergunta (troca de algoritmo)
+
+No menu lateral, **Estratégia de perguntas** troca o algoritmo que escolhe a próxima pergunta. As duas últimas são linhas de base para mostrar quanto o agente ganha ao usar as respostas anteriores.
+
+| Estratégia                       | Como escolhe a pergunta                                                   |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| **Ganho de informação** (agente) | A de maior ganho de informação esperado, dadas as respostas já recebidas. |
+| **Aleatória**                    | Sorteia entre as perguntas que ainda não foram feitas.                    |
+| **Ordem fixa**                   | Segue sempre a mesma ordem do questionário, como um formulário comum.     |
+
+O modelo, as regras de parada e os parâmetros (τ, Δ, n_max) são os mesmos nas três. A comparação medida está em [comparacao_estrategias.md](docs/comparacao_estrategias.md).
 
 ### Painel de trajetória
 
@@ -40,12 +65,12 @@ O [dicionário de dados](docs/dicionario_dados.md) define o formato e o tratamen
 
 Os [comandos de execução](#executar) geram os gráficos da base e da avaliação das entrevistas. O painel do Streamlit mostra o histórico da sessão em andamento, e o simulador usa o mesmo motor para avaliar casos rotulados.
 
-| Análise | Dados usados | Saídas |
-| --- | --- | --- |
-| **Análise da base** | CSV de casos e sintomas | Barras de casos por falha, frequência de sintomas por classe, percentual de desconhecidos, gráfico de especificidade (`log₂`) e mapa de calor dos sintomas que aparecem juntos. |
-| **Avaliação do classificador** | Casos rotulados de teste, com os sintomas usados pelo modelo | Matriz de confusão, precisão, revocação e F1 por falha. Comparação com um `DummyClassifier` que prevê a classe mais frequente do treino. |
-| **Avaliação da entrevista** | Simulações com falha conhecida, incluindo cenários com respostas **Não sei** | Acurácia, taxa de acerto no top 3, média de perguntas e curva de acurácia × média de perguntas para diferentes limiares. |
-| **Trajetória da sessão** | Histórico de perguntas, respostas e hipóteses | Evolução das probabilidades, ganho de informação esperado e motivo da parada. |
+| Análise                        | Dados usados                                                                 | Saídas                                                                                                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Análise da base**            | CSV de casos e sintomas                                                      | Barras de casos por falha, frequência de sintomas por classe, percentual de desconhecidos, gráfico de especificidade (`log₂`) e mapa de calor dos sintomas que aparecem juntos. |
+| **Avaliação do classificador** | Casos rotulados de teste, com os sintomas usados pelo modelo                 | Matriz de confusão, precisão, revocação e F1 por falha. Comparação com um `DummyClassifier` que prevê a classe mais frequente do treino.                                        |
+| **Avaliação da entrevista**    | Simulações com falha conhecida, incluindo cenários com respostas **Não sei** | Acurácia, taxa de acerto no top 3, média de perguntas e curva de acurácia × média de perguntas para diferentes limiares.                                                        |
+| **Trajetória da sessão**       | Histórico de perguntas, respostas e hipóteses                                | Evolução das probabilidades, ganho de informação esperado e motivo da parada.                                                                                                   |
 
 Na frequência e na especificidade, as proporções são calculadas entre os casos com resposta conhecida para o sintoma. A figura ou tabela de apoio informa quantos casos puderam ser avaliados. Para escolher parâmetros do modelo e da entrevista, a equipe usa treino e validação e reserva o conjunto de teste para a medição final.
 
@@ -55,38 +80,41 @@ Na apresentação, o grupo pode demonstrar uma entrevista e abrir o painel para 
 
 Medidos em 101 relatos reais anotados à mão, que não aparecem no treino (detalhes no [relatório](docs/relatorio.md)):
 
-| Medida | Resultado |
-| --- | ---: |
-| Baseline (sempre a falha mais frequente) | 8,9% |
-| Classificador com os 27 sintomas conhecidos | 60,4% de acerto, 79,2% no top 3 |
-| Entrevista com os parâmetros padrão | 55,4% de acerto, 78,2% no top 3, 14,2 perguntas em média |
+| Medida                                      |                                                Resultado |
+| ------------------------------------------- | -------------------------------------------------------: |
+| Baseline (sempre a falha mais frequente)    |                                                     8,9% |
+| Classificador com os 27 sintomas conhecidos |                          60,4% de acerto, 79,2% no top 3 |
+| Entrevista com os parâmetros padrão         | 55,4% de acerto, 78,2% no top 3, 14,2 perguntas em média |
 
 Com 101 casos, o intervalo de confiança do classificador vai de 50,6% a 69,4%.
 
-## Organização da equipe
+Os três números têm definições diferentes. **60,4%** é o classificador com a ficha completa (todos os 27 sintomas de uma vez). **55,4%** é o agente fazendo a entrevista, perguntando só o necessário (cerca de 14 perguntas). O modo entrevista de [avaliacao_resultados.md](docs/avaliacao_resultados.md) (53,5%) trata o sintoma não citado como "não sei", o cenário mais difícil.
 
-| Frente | Primeira entrega |
-| --- | --- |
-| **Modelo e aplicação** | Ler e validar o CSV, fazer o primeiro treino com `BernoulliNB` e combinar o formato do histórico da entrevista com a pessoa da visualização. |
-| **Dados** | Avaliar a amostra do FACTO, propor classes e perguntas e atualizar o dicionário com os critérios de conversão. |
-| **Documentação** | Redigir o escopo, a modelagem PEAS e a arquitetura. Registrar fontes, decisões e, à medida que os testes forem feitos, métricas, resultados e limitações. |
-| **Visualização e avaliação** | Preparar os primeiros gráficos da base e esboçar o painel com uma sessão de exemplo. Integrar a avaliação ao modelo quando o código e os casos de teste estiverem disponíveis. |
+**O agente contra as linhas de base** (mesmo modelo e mesmos 101 casos, detalhes em [comparacao_estrategias.md](docs/comparacao_estrategias.md)):
 
-Para começar em paralelo, a equipe combina duas coisas logo no início: **as colunas do CSV** entre dados e modelo e **os campos do histórico da sessão** entre motor e visualização. O primeiro marco é carregar a amostra, treinar o modelo e gerar um gráfico da base. Depois, a equipe integra a entrevista e o painel e mede o desempenho em sessões simuladas.
+| Estratégia          | Acerto com 10 perguntas | Acerto com os parâmetros padrão | Perguntas por entrevista |
+| ------------------- | ----------------------: | ------------------------------: | -----------------------: |
+| Ganho de informação |                   37,6% |                           55,4% |                     14,1 |
+| Aleatória           |                   27,5% |                           45,1% |                     17,2 |
+| Ordem fixa          |                   18,8% |                           46,5% |                     18,8 |
+
+Escolher bem as perguntas rende cerca de 10 pontos a mais com menos perguntas. Com 3 a 5 perguntas as estratégias ainda ficam próximas, dentro do ruído de 101 casos.
 
 ## Estrutura do repositório
 
-| Pasta | Responsabilidade |
-| --- | --- |
-| `data/raw/` e `data/processed/` | Dados de origem e tabelas preparadas. |
-| `src/` | Leitura do CSV, treinamento e motor da entrevista. |
-| `app/` | Interface Streamlit: telas (`app.py`), textos (`conteudo.py`), tema (`tema.py`), blocos de HTML (`componentes.py`), grafo do caminho (`grafo.py`) e painel técnico (`painel.py`). |
-| `scripts/` | Montagem da base, gráficos, avaliação do classificador, simulação de entrevistas e medição do detector de sintomas. |
-| `docs/` | Dicionário, documentação acadêmica e figuras exportadas. |
-| `models/` | Artefatos gerados pelo treinamento. |
-| `tests/` | Testes automatizados. |
+| Pasta                           | Responsabilidade                                                                                                                                                                  |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data/raw/` e `data/processed/` | Dados de origem e tabelas preparadas.                                                                                                                                             |
+| `src/`                          | Leitura do CSV, treinamento e motor da entrevista.                                                                                                                                |
+| `app/`                          | Interface Streamlit: telas (`app.py`), textos (`conteudo.py`), tema (`tema.py`), blocos de HTML (`componentes.py`), grafo do caminho (`grafo.py`) e painel técnico (`painel.py`). |
+| `scripts/`                      | Montagem da base, gráficos, avaliação do classificador, simulação de entrevistas, comparação de estratégias e medição do detector de sintomas.                                    |
+| `docs/`                         | Relatório, dicionário, avaliações, figuras e [prints da aplicação](docs/prints/).                                                                                                 |
+| `models/`                       | Artefatos gerados pelo treinamento.                                                                                                                                               |
+| `tests/`                        | Testes automatizados.                                                                                                                                                             |
 
-## Preparar o ambiente no Windows
+## Guia de instalação e execução
+
+### 1. Instalação das dependências
 
 Instale o Python 3.11 ou 3.12. Abra o PowerShell na pasta do projeto e execute os comandos abaixo para criar o ambiente e instalar as dependências.
 
@@ -97,24 +125,32 @@ py -3.12 -m venv .venv
 
 Se você instalou o Python 3.11, troque `-3.12` por `-3.11`.
 
-## Executar
+No Linux ou macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+### 2. Como executar
 
 Rode os comandos na pasta raiz do projeto.
 
-| Tarefa | Comando |
-| --- | --- |
-| Treinar o modelo com a base do projeto | `.\.venv\Scripts\python.exe -m src.modelo` |
-| Treinar o modelo com o CSV de exemplo | `.\.venv\Scripts\python.exe -m src.modelo data/processed/dataset_exemplo.csv` |
-| Montar a base ampla a partir do FACTO completo (`data/raw/FACTO.csv`) | `.\.venv\Scripts\python.exe scripts/montar_base.py` |
-| Resumir a base do projeto | `.\.venv\Scripts\python.exe scripts/analisar_dados.py` |
-| Resumir outro CSV | `.\.venv\Scripts\python.exe scripts/analisar_dados.py caminho/para/casos.csv` |
-| Avaliar o classificador com os casos reais anotados (gera `docs/avaliacao_resultados.md`) | `.\.venv\Scripts\python.exe -m scripts.avaliar_base_ampla` |
-| Medir o detector de sintomas contra a anotação manual (precisa do `data/raw/FACTO.csv`) | `.\.venv\Scripts\python.exe -m scripts.medir_detector` |
-| Gerar os cinco gráficos da base | `.\.venv\Scripts\python.exe scripts/gerar_graficos.py data/processed/dataset.csv` |
-| Simular entrevistas com a base ampla e gerar o relatório (leva cerca de 3 minutos) | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py` |
-| Simular entrevistas e mostrar o resumo no terminal | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py --sem-relatorio` |
-| Simular entrevistas com a divisão 40/10 antiga, só no terminal | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py --base oficial` |
-| Rodar os testes | `.\.venv\Scripts\python.exe -m pytest` |
+| Tarefa                                                                                              | Comando                                                                           |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Treinar o modelo com a base do projeto                                                              | `.\.venv\Scripts\python.exe -m src.modelo`                                        |
+| Treinar o modelo com o CSV de exemplo                                                               | `.\.venv\Scripts\python.exe -m src.modelo data/processed/dataset_exemplo.csv`     |
+| Montar a base ampla a partir do FACTO completo (`data/raw/FACTO.csv`)                               | `.\.venv\Scripts\python.exe scripts/montar_base.py`                               |
+| Resumir a base do projeto                                                                           | `.\.venv\Scripts\python.exe scripts/analisar_dados.py`                            |
+| Resumir outro CSV                                                                                   | `.\.venv\Scripts\python.exe scripts/analisar_dados.py caminho/para/casos.csv`     |
+| Avaliar o classificador com os casos reais anotados (gera `docs/avaliacao_resultados.md`)           | `.\.venv\Scripts\python.exe -m scripts.avaliar_base_ampla`                        |
+| Medir o detector de sintomas contra a anotação manual (precisa do `data/raw/FACTO.csv`)             | `.\.venv\Scripts\python.exe -m scripts.medir_detector`                            |
+| Gerar os cinco gráficos da base                                                                     | `.\.venv\Scripts\python.exe scripts/gerar_graficos.py data/processed/dataset.csv` |
+| Simular entrevistas com a base ampla e gerar o relatório (leva cerca de 3 minutos)                  | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py`                       |
+| Simular entrevistas e mostrar o resumo no terminal                                                  | `.\.venv\Scripts\python.exe scripts/simular_entrevistas.py --sem-relatorio`       |
+| Comparar as estratégias de pergunta (leva cerca de 1 minuto; gera `docs/comparacao_estrategias.md`) | `.\.venv\Scripts\python.exe scripts/comparar_estrategias.py`                      |
+| Gerar os casos para a demonstração ao vivo (`docs/casos_demo.md`)                                   | `.\.venv\Scripts\python.exe scripts/casos_demo.py`                                |
+| Rodar os testes                                                                                     | `.\.venv\Scripts\python.exe -m pytest`                                            |
 
 Se você criou o ambiente Windows como `.venv312`, substitua `.venv` por `.venv312` nos comandos. No Linux ou macOS, use `.venv/bin/python`.
 
@@ -130,3 +166,25 @@ Se o Streamlit já estiver aberto, use outro terminal na raiz do projeto para ro
 - `avaliar_base_ampla.py` grava o [relatório da avaliação com casos reais](docs/avaliacao_resultados.md) e a [matriz de confusão](docs/figuras/matriz_confusao_real.png). O teste usa só relatos reais anotados à mão, que não aparecem no treino. Essa é a medição principal do classificador. A avaliação com 10 casos em `docs/resultados/avaliacao_classificador.txt` fica como registro da divisão 40/10.
 - `medir_detector.py` grava a [precisão e a revocação do detector de sintomas](docs/resultados/precisao_detector.csv), com a [leitura dos resultados](docs/precisao_detector.md).
 - `simular_entrevistas.py` usa a base ampla e o mesmo teste de casos reais da avaliação do classificador. Grava o [relatório da avaliação](docs/avaliacao_entrevistas.md) e o [gráfico de acurácia por média de perguntas](docs/figuras/curva_entrevistas.png). A opção `--sem-relatorio` mostra as métricas no terminal e preserva os arquivos que já foram gerados.
+
+## Resultados e demonstração
+
+Para abrir o aplicativo: treine o modelo uma vez (`python -m src.modelo`) e rode `streamlit run app/app.py`. O endereço padrão é http://localhost:8501. O roteiro da apresentação, com casos prontos, está em [roteiro_apresentacao.md](docs/roteiro_apresentacao.md).
+
+| Boas-vindas                                           | Entrevista                                          |
+| ----------------------------------------------------- | --------------------------------------------------- |
+| ![Tela de boas-vindas](docs/prints/1_boas_vindas.png) | ![Tela da entrevista](docs/prints/2_entrevista.png) |
+
+| Resultado e caminho percorrido                    | Ajustes e estratégia de perguntas                                                   |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| ![Tela de resultado](docs/prints/3_resultado.png) | ![Menu lateral com a estratégia de perguntas](docs/prints/4_ajustes_estrategia.png) |
+
+Os gráficos da avaliação estão em [`docs/figuras/`](docs/figuras/), por exemplo a [matriz de confusão](docs/figuras/matriz_confusao_real.png) e a [curva de acurácia por perguntas](docs/figuras/curva_entrevistas.png).
+
+## Referências
+
+- RUSSELL, Stuart; NORVIG, Peter. _Artificial Intelligence: A Modern Approach_. 4. ed. https://aima.cs.berkeley.edu/
+- UC Berkeley. _CS188: Introduction to Artificial Intelligence_. https://inst.eecs.berkeley.edu/~cs188/
+- FACTO Dataset, fonte dos relatos de falhas em PCs. https://github.com/malu-maia/FACTO
+- Documentação do scikit-learn: [`BernoulliNB`](https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.BernoulliNB.html).
+- Template de projeto da disciplina. https://github.com/oandrefonseca/project_template

@@ -5,16 +5,20 @@ from typing import Literal
 import numpy as np
 from sklearn.naive_bayes import BernoulliNB
 
-
 # Padrões escolhidos na validação cruzada da base ampla (docs/avaliacao_entrevistas.md).
 TAU_PADRAO = 0.5
 DELTA_PADRAO = 0.1
 N_MAX_PADRAO = 20
 
+# Como o agente escolhe a próxima pergunta:
+# - ganho: a de maior ganho de informação esperado (o agente do projeto);
+# - aleatoria: sorteia entre as que ainda não foram feitas (linha de base);
+# - fixa: segue a ordem das colunas do CSV, sem olhar as respostas (linha de base).
+ESTRATEGIAS = ("ganho", "aleatoria", "fixa")
+ESTRATEGIA_PADRAO = "ganho"
 
-def probabilidades(
-    modelo: BernoulliNB, respostas: dict[str, int | None]
-) -> np.ndarray:
+
+def probabilidades(modelo: BernoulliNB, respostas: dict[str, int | None]) -> np.ndarray:
     """Calcula as probabilidades das falhas na ordem de modelo.classes_.
 
     Cada resposta é 1 (sim), 0 (não) ou None (não sei). Sintomas que ainda
@@ -84,12 +88,17 @@ def escolher_proxima_pergunta(
 
         log_presenca = modelo.feature_log_prob_[:, indice]
         entropia_esperada = 0.0
-        for chances_resposta_por_falha in (np.exp(log_presenca), -np.expm1(log_presenca)):
+        for chances_resposta_por_falha in (
+            np.exp(log_presenca),
+            -np.expm1(log_presenca),
+        ):
             # Cada peso é a chance conjunta da falha e da resposta simulada.
             pesos = chances_atuais * chances_resposta_por_falha
             chance_resposta = float(pesos.sum())
             if chance_resposta > 0:
-                entropia_esperada += chance_resposta * _entropia(pesos / chance_resposta)
+                entropia_esperada += chance_resposta * _entropia(
+                    pesos / chance_resposta
+                )
 
         # Corrige resíduos negativos causados por arredondamento.
         ganhos[str(sintoma)] = max(0.0, entropia_atual - entropia_esperada)
@@ -102,12 +111,19 @@ class Entrevista:
     """Conduz uma sessão de diagnóstico com um modelo já treinado."""
 
     def __init__(
-        self, modelo: BernoulliNB, tau: float = TAU_PADRAO, delta: float = DELTA_PADRAO,
+        self,
+        modelo: BernoulliNB,
+        tau: float = TAU_PADRAO,
+        delta: float = DELTA_PADRAO,
         n_max: int = N_MAX_PADRAO,
-        *, sortear_primeira: bool = False,
+        *,
+        sortear_primeira: bool = False,
+        estrategia: str = ESTRATEGIA_PADRAO,
     ) -> None:
         if not 0 <= tau <= 1 or not 0 <= delta <= 1:
             raise ValueError("tau e delta precisam estar entre 0 e 1.")
+        if estrategia not in ESTRATEGIAS:
+            raise ValueError(f"A estratégia deve ser uma de: {', '.join(ESTRATEGIAS)}.")
         if type(n_max) is not int or n_max < 1:
             raise ValueError("n_max precisa ser um inteiro maior ou igual a 1.")
 
@@ -116,6 +132,7 @@ class Entrevista:
         self._delta = float(delta)
         self._n_max = n_max
         self._sortear_primeira = sortear_primeira
+        self._estrategia = estrategia
         self._respostas: dict[str, int | None] = {}
         self._rodadas: list[dict] = []
         self._pendente: tuple[str, dict[str, float]] | None = None
@@ -131,7 +148,12 @@ class Entrevista:
             if pergunta is None:
                 self._parada = "sem_perguntas"
                 return None
-            if self._sortear_primeira and not self._rodadas:
+            # Os ganhos são sempre calculados, para o painel comparar o que cada estratégia perderia.
+            if self._estrategia == "aleatoria":
+                pergunta = choice(list(ganhos))
+            elif self._estrategia == "fixa":
+                pergunta = next(iter(ganhos))
+            elif self._sortear_primeira and not self._rodadas:
                 pergunta = choice(list(ganhos))
             self._pendente = pergunta, ganhos
         return self._pendente[0]
@@ -186,6 +208,8 @@ class Entrevista:
         parametros = {"tau": self._tau, "delta": self._delta, "n_max": self._n_max}
         if self._sortear_primeira:
             parametros["sortear_primeira"] = True
+        if self._estrategia != ESTRATEGIA_PADRAO:
+            parametros["estrategia"] = self._estrategia
         return {
             "versao": 1,
             "parametros": parametros,

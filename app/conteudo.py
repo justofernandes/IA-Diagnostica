@@ -115,3 +115,16 @@ def nivel_confianca(probabilidade: float) -> str:
     if probabilidade >= 0.5:
         return "moderada"
     return "baixa"
+
+
+ROTULOS_ESTRATEGIAS = {
+    "ganho": "Ganho de informação",
+    "aleatoria": "Aleatória (base)",
+    "fixa": "Ordem fixa (base)",
+}
+
+DESCRICOES_ESTRATEGIAS = {
+    "ganho": "Escolhe a pergunta que mais reduz a incerteza sobre a falha, usando as respostas já dadas.",
+    "aleatoria": "Sorteia a próxima pergunta entre as que ainda não foram feitas, sem olhar as respostas.",
+    "fixa": "Pergunta os sintomas sempre na mesma ordem, como um formulário comum.",
+}

@@ -189,3 +189,44 @@ def test_sorteio_apenas_na_primeira_pergunta(modelo, monkeypatch):
     assert entrevista.proxima_pergunta() == "bipes_ao_ligar"
     assert sorteios == [list(modelo.feature_names_in_)]
     assert entrevista.historico()["parametros"]["sortear_primeira"] is True
+
+
+def test_estrategia_fixa_segue_a_ordem_das_colunas(modelo):
+    entrevista = Entrevista(modelo, estrategia="fixa")
+    colunas = list(modelo.feature_names_in_)
+
+    assert entrevista.proxima_pergunta() == colunas[0]
+    entrevista.responder("nao")
+    assert entrevista.proxima_pergunta() == colunas[1]
+    assert entrevista.historico()["parametros"]["estrategia"] == "fixa"
+
+
+def test_estrategia_aleatoria_sorteia_entre_as_perguntas_restantes(modelo, monkeypatch):
+    sorteios = []
+
+    def sortear(opcoes):
+        sorteios.append(opcoes)
+        return opcoes[-1]
+
+    monkeypatch.setattr("src.motor.choice", sortear)
+    entrevista = Entrevista(modelo, estrategia="aleatoria")
+    colunas = list(modelo.feature_names_in_)
+
+    assert entrevista.proxima_pergunta() == colunas[-1]
+    entrevista.responder("nao_sei")
+    assert entrevista.proxima_pergunta() == colunas[-2]
+    assert sorteios[1] == colunas[:-1]
+    assert entrevista.historico()["parametros"]["estrategia"] == "aleatoria"
+
+
+def test_estrategia_padrao_e_ganho_e_nao_aparece_no_historico(modelo):
+    entrevista = Entrevista(modelo)
+    pergunta, _ = escolher_proxima_pergunta(modelo, {})
+
+    assert entrevista.proxima_pergunta() == pergunta
+    assert "estrategia" not in entrevista.historico()["parametros"]
+
+
+def test_estrategia_invalida_e_recusada(modelo):
+    with pytest.raises(ValueError, match="estratégia"):
+        Entrevista(modelo, estrategia="chute")
