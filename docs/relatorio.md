@@ -2,7 +2,7 @@
 
 Este documento reúne o escopo, a modelagem e os métodos do agente de diagnóstico. O passo a passo de uso está no [README](../README.md). As falhas, os sintomas e o formato da base estão no [dicionário de dados](dicionario_dados.md). O formato das sessões está em [formato_historico.md](formato_historico.md).
 
-**Situação da base de dados:** o treino usa a base ampla, com 841 relatos do FACTO (333 reais e 508 sintéticos) e 27 sintomas binários, distribuídos entre as oito falhas. Em 140 relatos os sintomas vêm de anotação manual (`anotacoes_piloto.csv`). Nos demais, vêm de um detector por palavras (`scripts/sintomas_facto.py`). O teste usa 101 relatos reais anotados à mão, que não aparecem no treino. A base anotada de 140 casos (`dataset.csv`) continua no repositório.
+**Situação da base de dados.** Dos 853 relatos originais do FACTO, a equipe descartou 12 por problemas no rótulo da falha. A base ampla reúne os 841 relatos aproveitados (333 reais e 508 sintéticos), com 27 sintomas binários para investigar oito classes de falha. Em 140 relatos, os sintomas vêm de anotação manual (`anotacoes_piloto.csv`). Nos demais, vêm de um detector por palavras (`scripts/sintomas_facto.py`). Na avaliação, os 101 relatos reais anotados à mão foram reservados para o teste. Os outros 740 entraram no treino. A base anotada de 140 casos (`dataset.csv`) continua no repositório.
 
 ## Escopo
 
@@ -59,7 +59,7 @@ O ciclo de cada rodada é:
 
 A divisão principal usa a base ampla, gerada por `scripts/montar_base.py` (`data/processed/base_ampla.csv` e `base_ampla_meta.csv`).
 
-1. **Teste.** Os 101 relatos reais (survey e forums) cujos sintomas foram anotados à mão. Nenhum relato do teste aparece no treino, o que o código confere pelo identificador do FACTO.
+1. **Teste.** A equipe reservou todos os relatos reais com sintomas anotados à mão para avaliar o agente com uma referência revisada. Esse critério selecionou 101 casos, sendo 74 de questionários (survey) e 27 de fóruns (forums). Nenhum relato do teste aparece no treino, o que o código confere pelo identificador do FACTO.
 2. **Treino.** Os outros 740 casos: 232 reais e 508 sintéticos. Em 39 deles os sintomas vêm da anotação manual, e em 701 vêm do detector por palavras.
 3. **Parâmetros.** `alpha`, τ, Δ e n_max são escolhidos por validação cruzada estratificada só no treino. O teste entra apenas na medição final.
 4. **Sintoma não citado.** Vale `0` no treino. Na entrevista simulada, vale **não** por padrão e **não sei** na análise de sensibilidade.
@@ -196,7 +196,7 @@ Fonte: [precisao_detector.md](precisao_detector.md), gerado por `scripts/medir_d
 | Exigir τ e Δ juntos para parar por confiança.                          | Evita encerrar a entrevista quando duas falhas estão próximas, mesmo que a primeira tenha probabilidade alta. |
 | Limitar o escopo a hardware e rede, sem classe de sistema operacional. | O FACTO não tem rótulo de sistema operacional, e as oito falhas correspondem aos oito rótulos do FACTO.       |
 | Remover casos duplicados antes de dividir treino e teste. | Evita que o teste tenha cópias de casos do treino, o que deixaria a avaliação otimista. |
-| Treinar com a base ampla e testar só em casos reais anotados à mão. | A base anotada tem só 140 casos, e testar com relatos sintéticos deixaria a medição otimista. Os 101 relatos reais anotados dão um teste maior e mais confiável que a divisão 40/10, e o treino aproveita os 841 relatos. |
+| Treinar com a base ampla e testar só em casos reais anotados à mão. | A base anotada tem só 140 casos, e testar com relatos sintéticos deixaria a medição otimista. Os 101 relatos reais anotados dão um teste maior e mais confiável que a divisão 40/10, e os outros 740 relatos compõem o treino da avaliação. |
 | Tratar o sintoma não citado como ausente (`0`) no treino. | Os relatos são curtos e citam poucos sintomas, e o `BernoulliNB` só aceita 0 ou 1. A simplificação está registrada no dicionário e discutida nas limitações. |
 | Escolher τ, Δ e n_max por validação cruzada, com τ ≥ 0,5 e tolerância de 1 ponto percentual. | Maximizar só a acurácia leva a quase 22 perguntas por entrevista por um ganho de 0,5 ponto. Com τ ≥ 0,5, o diagnóstico apresentado é mais provável que todas as outras hipóteses somadas. |
 
